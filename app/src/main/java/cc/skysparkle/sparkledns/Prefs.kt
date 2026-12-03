@@ -27,6 +27,15 @@ class Prefs(context: Context) {
         get() = sp.getStringSet(KEY_EXCLUDED, null)?.toSet() ?: emptySet()
         set(value) = sp.edit().putStringSet(KEY_EXCLUDED, value).apply()
 
+    // Apps cut off the internet on Wi-Fi and on mobile data (package names)
+    var firewallWifi: Set<String>
+        get() = sp.getStringSet(KEY_FW_WIFI, null)?.toSet() ?: emptySet()
+        set(value) = sp.edit().putStringSet(KEY_FW_WIFI, value).apply()
+
+    var firewallMobile: Set<String>
+        get() = sp.getStringSet(KEY_FW_MOBILE, null)?.toSet() ?: emptySet()
+        set(value) = sp.edit().putStringSet(KEY_FW_MOBILE, value).apply()
+
     var updateInterval: UpdateInterval
         get() = UpdateInterval.entries.getOrNull(sp.getInt(KEY_UPDATE_INTERVAL, UpdateInterval.DAILY.ordinal))
             ?: UpdateInterval.DAILY
@@ -66,6 +75,8 @@ class Prefs(context: Context) {
         const val KEY_PROVIDER = "provider"
         const val KEY_CUSTOM_SERVERS = "custom_servers"
         const val KEY_EXCLUDED = "excluded_apps"
+        const val KEY_FW_WIFI = "firewall_wifi"
+        const val KEY_FW_MOBILE = "firewall_mobile"
         const val KEY_SKYSPARKLE = "skysparkle_key"
         const val KEY_ONBOARDING = "onboarding_done"
         const val KEY_HINTS = "dismissed_hints"

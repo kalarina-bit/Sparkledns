@@ -178,4 +178,20 @@
     <string name="rate_now">Rate</string>
     <string name="rate_later">Later</string>
     <string name="rate_never">No thanks</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">Block apps</string>
+    <string name="fw_desc">Cut chosen apps off the internet on Wi-Fi or mobile data</string>
+    <string name="fw_count">%1$d apps blocked</string>
+    <string name="fw_hint">A blocked app gets no addresses from Skysparkle DNS, so it loses the internet on that network. Works while protection is on. Apps with their own DNS or fixed addresses may still connect.</string>
+    <string name="fw_needs_q">Blocking apps needs Android 10 or newer: earlier versions do not tell the app which app is asking.</string>
+    <string name="fw_filter_all">All</string>
+    <string name="fw_filter_blocked">Blocked (%1$d)</string>
+    <string name="fw_none">No apps are blocked yet.</string>
+    <string name="fw_allowed">Allowed</string>
+    <string name="fw_blocked_wifi">Blocked on Wi-Fi</string>
+    <string name="fw_blocked_mobile">Blocked on mobile data</string>
+    <string name="fw_blocked_both">Blocked on Wi-Fi and mobile data</string>
+    <string name="fw_bypass">Bypasses Skysparkle DNS, cannot be blocked here</string>
+    <string name="fw_block_wifi">Block on Wi-Fi</string>
+    <string name="fw_block_mobile">Block on mobile data</string>
 </resources>

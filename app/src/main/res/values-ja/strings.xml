@@ -177,4 +177,20 @@
     <string name="rate_now">評価する</string>
     <string name="rate_later">後で</string>
     <string name="rate_never">評価しない</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">アプリをブロック</string>
+    <string name="fw_desc">選んだアプリの Wi-Fi やモバイルデータでのインターネットを遮断します</string>
+    <string name="fw_count">%1$d 個のアプリをブロック中</string>
+    <string name="fw_hint">ブロックしたアプリは Skysparkle DNS からアドレスを受け取れず、そのネットワークでインターネットを使えなくなります。保護がオンの間だけ有効です。独自の DNS や固定アドレスを使うアプリは接続できる場合があります。</string>
+    <string name="fw_needs_q">アプリのブロックには Android 10 以降が必要です。それより前のバージョンでは、どのアプリの問い合わせかが分かりません。</string>
+    <string name="fw_filter_all">すべて</string>
+    <string name="fw_filter_blocked">ブロック中 (%1$d)</string>
+    <string name="fw_none">まだブロックしているアプリはありません。</string>
+    <string name="fw_allowed">許可</string>
+    <string name="fw_blocked_wifi">Wi-Fi でブロック</string>
+    <string name="fw_blocked_mobile">モバイルデータでブロック</string>
+    <string name="fw_blocked_both">Wi-Fi とモバイルデータでブロック</string>
+    <string name="fw_bypass">Skysparkle DNS を通らないため、ここではブロックできません</string>
+    <string name="fw_block_wifi">Wi-Fi でブロック</string>
+    <string name="fw_block_mobile">モバイルデータでブロック</string>
 </resources>

@@ -177,4 +177,20 @@
     <string name="rate_now">去评分</string>
     <string name="rate_later">以后再说</string>
     <string name="rate_never">不用了</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">拦截应用</string>
+    <string name="fw_desc">禁止所选应用通过 Wi-Fi 或移动数据上网</string>
+    <string name="fw_count">已拦截 %1$d 个应用</string>
+    <string name="fw_hint">被拦截的应用无法从 Skysparkle DNS 获取地址，因此在该网络下无法上网。仅在保护开启时有效。使用自有 DNS 或固定地址的应用仍可能连网。</string>
+    <string name="fw_needs_q">拦截应用需要 Android 10 或更高版本：旧版本不会告知是哪个应用在查询。</string>
+    <string name="fw_filter_all">全部</string>
+    <string name="fw_filter_blocked">已拦截 (%1$d)</string>
+    <string name="fw_none">还没有拦截任何应用。</string>
+    <string name="fw_allowed">已允许</string>
+    <string name="fw_blocked_wifi">在 Wi-Fi 下拦截</string>
+    <string name="fw_blocked_mobile">在移动数据下拦截</string>
+    <string name="fw_blocked_both">在 Wi-Fi 和移动数据下拦截</string>
+    <string name="fw_bypass">不经过 Skysparkle DNS，无法在此拦截</string>
+    <string name="fw_block_wifi">在 Wi-Fi 下拦截</string>
+    <string name="fw_block_mobile">在移动数据下拦截</string>
 </resources>

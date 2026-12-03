@@ -177,4 +177,20 @@
     <string name="rate_now">Оценить</string>
     <string name="rate_later">Позже</string>
     <string name="rate_never">Нет, спасибо</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">Блокировка приложений</string>
+    <string name="fw_desc">Отключить выбранным приложениям интернет по Wi-Fi или мобильной сети</string>
+    <string name="fw_count">Заблокировано приложений: %1$d</string>
+    <string name="fw_hint">Заблокированное приложение не получает адреса от Skysparkle DNS и остаётся без интернета в этой сети. Работает, пока включена защита. Приложения со своим DNS или фиксированными адресами могут подключаться.</string>
+    <string name="fw_needs_q">Для блокировки приложений нужен Android 10 или новее: в старых версиях система не сообщает, какое приложение делает запрос.</string>
+    <string name="fw_filter_all">Все</string>
+    <string name="fw_filter_blocked">Заблокированы (%1$d)</string>
+    <string name="fw_none">Заблокированных приложений пока нет.</string>
+    <string name="fw_allowed">Разрешено</string>
+    <string name="fw_blocked_wifi">Заблокировано по Wi-Fi</string>
+    <string name="fw_blocked_mobile">Заблокировано в мобильной сети</string>
+    <string name="fw_blocked_both">Заблокировано по Wi-Fi и в мобильной сети</string>
+    <string name="fw_bypass">Идёт мимо Skysparkle DNS, здесь не блокируется</string>
+    <string name="fw_block_wifi">Блокировать по Wi-Fi</string>
+    <string name="fw_block_mobile">Блокировать в мобильной сети</string>
 </resources>

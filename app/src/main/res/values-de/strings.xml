@@ -177,4 +177,20 @@
     <string name="rate_now">Bewerten</string>
     <string name="rate_later">Später</string>
     <string name="rate_never">Nein danke</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">Apps blockieren</string>
+    <string name="fw_desc">Ausgewählten Apps das Internet über WLAN oder mobile Daten sperren</string>
+    <string name="fw_count">%1$d Apps blockiert</string>
+    <string name="fw_hint">Eine blockierte App bekommt von Skysparkle DNS keine Adressen und verliert in diesem Netz das Internet. Funktioniert, solange der Schutz an ist. Apps mit eigenem DNS oder festen Adressen können sich trotzdem verbinden.</string>
+    <string name="fw_needs_q">Zum Blockieren von Apps wird Android 10 oder neuer benötigt: Ältere Versionen verraten nicht, welche App fragt.</string>
+    <string name="fw_filter_all">Alle</string>
+    <string name="fw_filter_blocked">Blockiert (%1$d)</string>
+    <string name="fw_none">Noch keine Apps blockiert.</string>
+    <string name="fw_allowed">Erlaubt</string>
+    <string name="fw_blocked_wifi">Im WLAN blockiert</string>
+    <string name="fw_blocked_mobile">In mobilen Daten blockiert</string>
+    <string name="fw_blocked_both">Im WLAN und in mobilen Daten blockiert</string>
+    <string name="fw_bypass">Umgeht Skysparkle DNS, hier nicht blockierbar</string>
+    <string name="fw_block_wifi">Im WLAN blockieren</string>
+    <string name="fw_block_mobile">In mobilen Daten blockieren</string>
 </resources>

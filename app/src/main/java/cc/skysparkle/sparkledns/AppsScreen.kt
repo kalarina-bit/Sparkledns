@@ -46,6 +46,12 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.material3.FilterChip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -384,3 +390,217 @@ private val CollapsedSaver = Saver<Set<AppGroup>, String>(
 )
 
 private const val HINT_APPS = "apps"
+
+// Apps cut off the internet on Wi-Fi, on mobile data or on both. Rules apply at once, without
+// reconnecting, while protection is on.
+@Composable
+fun FirewallScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    val rules by AppFirewall.rules.collectAsStateWithLifecycle()
+    val active by DohVpnService.active.collectAsStateWithLifecycle()
+    val activeExcluded by DohVpnService.activeExcluded.collectAsStateWithLifecycle()
+    // Apps that bypass the tunnel never ask it for addresses, so they cannot be blocked here
+    val savedExcluded = remember { prefs.excludedApps }
+    val bypassing = if (active != null) activeExcluded else savedExcluded
+
+    var apps by remember { mutableStateOf(lastAppList) }
+    var search by rememberSaveable { mutableStateOf("") }
+    var onlyBlocked by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        apps = withContext(Dispatchers.IO) { loadApps(context) }.also { lastAppList = it }
+    }
+
+    val shown = remember(apps, search, onlyBlocked, rules) {
+        val term = search.trim()
+        apps.orEmpty().filter {
+            (term.isEmpty() || it.label.contains(term, ignoreCase = true) || it.packageName.contains(term, ignoreCase = true)) &&
+                (!onlyBlocked || it.packageName in rules.wifi || it.packageName in rules.mobile)
+        }
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!AppFirewall.supported) {
+                    HintCard(stringResource(R.string.fw_needs_q), icon = R.drawable.ic_alert, tint = Palette.Blocked)
+                } else {
+                    HintCard(stringResource(R.string.fw_hint), icon = R.drawable.ic_tab_info)
+                }
+            }
+        }
+
+        item {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                placeholder = { Text(stringResource(R.string.apps_search)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 4.dp),
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = !onlyBlocked,
+                    onClick = { onlyBlocked = false },
+                    label = { Text(stringResource(R.string.fw_filter_all)) },
+                )
+                FilterChip(
+                    selected = onlyBlocked,
+                    onClick = { onlyBlocked = true },
+                    label = { Text(stringResource(R.string.fw_filter_blocked, rules.count)) },
+                )
+            }
+        }
+
+        if (apps == null) {
+            item(key = "loading") { EmptyState(R.drawable.ic_tab_apps, stringResource(R.string.apps_loading)) }
+        } else if (shown.isEmpty() && onlyBlocked) {
+            item(key = "none") { EmptyState(R.drawable.ic_tab_block, stringResource(R.string.fw_none)) }
+        }
+
+        itemsIndexed(shown, key = { _, app -> app.packageName }, contentType = { _, _ -> "app" }) { index, app ->
+            FirewallRow(
+                modifier = Modifier.animateItem(),
+                app = app,
+                wifiBlocked = app.packageName in rules.wifi,
+                mobileBlocked = app.packageName in rules.mobile,
+                bypasses = app.packageName in bypassing,
+                enabled = AppFirewall.supported,
+                first = index == 0,
+                last = index == shown.lastIndex,
+            ) { wifi, mobile -> AppFirewall.set(context, app.packageName, wifi, mobile) }
+        }
+    }
+}
+
+@Composable
+private fun FirewallRow(
+    modifier: Modifier,
+    app: AppItem,
+    wifiBlocked: Boolean,
+    mobileBlocked: Boolean,
+    bypasses: Boolean,
+    enabled: Boolean,
+    first: Boolean,
+    last: Boolean,
+    onChange: (wifi: Boolean, mobile: Boolean) -> Unit,
+) {
+    val status = when {
+        bypasses -> R.string.fw_bypass
+        wifiBlocked && mobileBlocked -> R.string.fw_blocked_both
+        wifiBlocked -> R.string.fw_blocked_wifi
+        mobileBlocked -> R.string.fw_blocked_mobile
+        else -> R.string.fw_allowed
+    }
+    val blocked = !bypasses && (wifiBlocked || mobileBlocked)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(groupedBackground, groupedShape(first = first, last = last))
+    ) {
+        if (!first) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 64.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIconImage(app.packageName)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(app.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(status),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (blocked) Palette.Blocked else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val usable = enabled && !bypasses
+            NetworkToggle(
+                icon = R.drawable.ic_wifi,
+                label = stringResource(R.string.fw_block_wifi),
+                blocked = wifiBlocked && !bypasses,
+                enabled = usable,
+            ) { onChange(it, mobileBlocked) }
+            Spacer(Modifier.width(6.dp))
+            NetworkToggle(
+                icon = R.drawable.ic_mobile_data,
+                label = stringResource(R.string.fw_block_mobile),
+                blocked = mobileBlocked && !bypasses,
+                enabled = usable,
+            ) { onChange(wifiBlocked, it) }
+        }
+    }
+}
+
+// One network: plain icon while the app may use it, red and struck through while it is blocked
+@Composable
+private fun NetworkToggle(@DrawableRes icon: Int, label: String, blocked: Boolean, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    val tint = if (blocked) Palette.Blocked else Palette.Fg2
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (blocked) Palette.Blocked.copy(alpha = 0.14f) else Palette.CardHigh)
+            .toggleable(value = blocked, enabled = enabled, role = Role.Switch, onValueChange = onToggle)
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+            .drawWithContent {
+                drawContent()
+                if (blocked) {
+                    val inset = size.minDimension * 0.27f
+                    drawLine(
+                        color = Palette.Blocked,
+                        start = Offset(inset, inset),
+                        end = Offset(size.width - inset, size.height - inset),
+                        strokeWidth = 2.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+            }
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun AppIconImage(packageName: String) {
+    val context = LocalContext.current
+    val iconPx = with(LocalDensity.current) { 40.dp.roundToPx() }
+    val cacheKey = "$packageName@$iconPx"
+    val icon by produceState<ImageBitmap?>(IconCache.get(cacheKey), cacheKey) {
+        if (value != null) return@produceState
+        value = withContext(Dispatchers.IO) {
+            runCatching { context.packageManager.getApplicationIcon(packageName).toImageBitmap(iconPx) }
+                .getOrNull()
+                ?.also { IconCache.put(cacheKey, it) }
+        }
+    }
+    Box(Modifier.size(40.dp)) {
+        icon?.let {
+            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+        }
+    }
+}

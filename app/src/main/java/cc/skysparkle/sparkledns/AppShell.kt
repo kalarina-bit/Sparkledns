@@ -57,6 +57,7 @@ private enum class Screen(@StringRes val label: Int, @DrawableRes val icon: Int,
     SETTINGS(R.string.tab_settings, R.drawable.ic_tab_settings, true),
     BLOCKLIST(R.string.blocklist_title, R.drawable.ic_tab_block, false),
     APPS(R.string.settings_apps, R.drawable.ic_tab_apps, false),
+    FIREWALL(R.string.fw_title, R.drawable.ic_tab_block, false),
     ABOUT(R.string.tab_about, R.drawable.ic_tab_info, false),
 }
 
@@ -111,12 +112,16 @@ fun AppShell() {
                 Screen.SETTINGS -> SettingsScreen(
                     bottomPadding = tabBottom,
                     onOpenApps = { page = Screen.APPS },
+                    onOpenFirewall = { page = Screen.FIREWALL },
                     onOpenAbout = { page = Screen.ABOUT },
                     modifier = modifier,
                 )
                 Screen.BLOCKLIST -> BlocklistScreen(bottomPadding = pageBottom, onBack = { page = null }, modifier = modifier)
                 Screen.APPS -> SubPage(stringResource(R.string.settings_apps), onBack = { page = null }, modifier = modifier) {
                     AppsScreen(Modifier.fillMaxSize())
+                }
+                Screen.FIREWALL -> SubPage(stringResource(R.string.fw_title), onBack = { page = null }, modifier = modifier) {
+                    FirewallScreen(Modifier.fillMaxSize())
                 }
                 Screen.ABOUT -> SubPage(stringResource(R.string.tab_about), onBack = { page = null }, modifier = modifier) {
                     AboutScreen(Modifier.fillMaxSize())

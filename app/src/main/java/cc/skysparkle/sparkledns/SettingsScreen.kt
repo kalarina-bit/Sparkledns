@@ -72,6 +72,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 fun SettingsScreen(
     bottomPadding: Dp,
     onOpenApps: () -> Unit,
+    onOpenFirewall: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -249,6 +250,15 @@ fun SettingsScreen(
                 subtitle = if (excludedCount > 0) stringResource(R.string.apps_count, excludedCount)
                 else stringResource(R.string.settings_apps_desc),
                 onClick = onOpenApps,
+            )
+            ListDivider()
+            val firewallRules by AppFirewall.rules.collectAsStateWithLifecycle()
+            NavRow(
+                icon = R.drawable.ic_tab_block,
+                title = stringResource(R.string.fw_title),
+                subtitle = if (firewallRules.count > 0) stringResource(R.string.fw_count, firewallRules.count)
+                else stringResource(R.string.fw_desc),
+                onClick = onOpenFirewall,
             )
             ListDivider()
             NavRow(

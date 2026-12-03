@@ -19,6 +19,7 @@ class SparkleApp : Application() {
         Thread({
             // Reads what the first screen needs before it asks, so its first frame does not wait on storage
             Prefs(this).providerId
+            AppFirewall.load(this)
             CrashLog.load(this)
             StatsStore.init(this)
             AutoUpdate.apply(this)

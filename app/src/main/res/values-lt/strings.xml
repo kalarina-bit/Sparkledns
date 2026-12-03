@@ -177,4 +177,20 @@
     <string name="rate_now">Įvertinti</string>
     <string name="rate_later">Vėliau</string>
     <string name="rate_never">Ne, ačiū</string>
+    <!-- Blocking apps -->
+    <string name="fw_title">Programėlių blokavimas</string>
+    <string name="fw_desc">Atjungti pasirinktoms programėlėms internetą per Wi-Fi arba mobiliuosius duomenis</string>
+    <string name="fw_count">Užblokuota programėlių: %1$d</string>
+    <string name="fw_hint">Užblokuota programėlė negauna adresų iš Skysparkle DNS ir tame tinkle lieka be interneto. Veikia, kol įjungta apsauga. Programėlės su savo DNS ar fiksuotais adresais vis tiek gali prisijungti.</string>
+    <string name="fw_needs_q">Programėlėms blokuoti reikia Android 10 ar naujesnės versijos: senesnės versijos nenurodo, kuri programėlė klausia.</string>
+    <string name="fw_filter_all">Visos</string>
+    <string name="fw_filter_blocked">Užblokuotos (%1$d)</string>
+    <string name="fw_none">Užblokuotų programėlių dar nėra.</string>
+    <string name="fw_allowed">Leidžiama</string>
+    <string name="fw_blocked_wifi">Užblokuota per Wi-Fi</string>
+    <string name="fw_blocked_mobile">Užblokuota mobiliajame tinkle</string>
+    <string name="fw_blocked_both">Užblokuota per Wi-Fi ir mobiliajame tinkle</string>
+    <string name="fw_bypass">Apeina Skysparkle DNS, čia neužblokuojama</string>
+    <string name="fw_block_wifi">Blokuoti per Wi-Fi</string>
+    <string name="fw_block_mobile">Blokuoti mobiliajame tinkle</string>
 </resources>

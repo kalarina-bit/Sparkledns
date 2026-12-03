@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
 import android.graphics.drawable.Icon
 import android.net.VpnService
 import android.os.Build
@@ -142,8 +143,10 @@ class DohVpnService : VpnService() {
             stopSelf()
             return
         }
+        AppFirewall.load(this)
+        AppFirewall.startWatching(this)
         val next = try {
-            Session(tun, DohClient(this, provider), ::onSessionFailed)
+            Session(tun, DohClient(this, provider), getSystemService(ConnectivityManager::class.java), ::onSessionFailed)
         } catch (e: IOException) {
             // A tunnel nobody reads would swallow every DNS lookup on the device
             runCatching { tun.close() }
@@ -168,6 +171,7 @@ class DohVpnService : VpnService() {
 
     private fun stopSession() {
         runCatching { session?.stop() }
+        AppFirewall.stopWatching(this)
         session = null
         _active.value = null
         _activeExcluded.value = emptySet()
@@ -261,6 +265,7 @@ class DohVpnService : VpnService() {
 private class Session(
     private val tun: ParcelFileDescriptor,
     private val doh: DohClient,
+    private val connectivity: ConnectivityManager?,
     private val onFailure: (Session) -> Unit,
 ) {
     private val alive = AtomicBoolean(true)
@@ -360,6 +365,13 @@ private class Session(
     // Blocklist and cache are answered right here; only real lookups go to the worker pool
     private fun dispatch(query: UdpPacket) {
         val question = DnsMessage.question(query.payload)
+        // An app cut off on the current network gets no address at all. Asked only when some app
+        // is blocked, since each check is a call into the system.
+        if (connectivity != null && AppFirewall.active && AppFirewall.isBlocked(AppFirewall.ownerOf(connectivity, query))) {
+            DnsMessage.errorReply(query.payload, DnsMessage.RCODE_NXDOMAIN)?.let { write(query, it) }
+            QueryLog.add(question, QueryStatus.BLOCKED, 0)
+            return
+        }
         if (question != null && Blocklist.isBlocked(question.name)) {
             DnsMessage.errorReply(query.payload, DnsMessage.RCODE_NXDOMAIN)?.let { write(query, it) }
             QueryLog.add(question, QueryStatus.BLOCKED, 0)
