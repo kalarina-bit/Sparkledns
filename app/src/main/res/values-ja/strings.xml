@@ -7,6 +7,8 @@
     <string name="custom_url">DoH URL</string>
     <string name="custom_bootstrap">ブートストラップ IP（任意、カンマ区切り）</string>
     <string name="invalid_url">URL は https:// で始まる必要があります</string>
+    <string name="add_server">カスタムサーバーを追加</string>
+    <string name="delete_server">サーバーを削除</string>
     <string name="switch_to">%1$s に切り替え</string>
     <string name="test">サーバーをテスト</string>
     <string name="testing">テスト中…</string>

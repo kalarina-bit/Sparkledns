@@ -1,6 +1,8 @@
 package cc.skysparkle.sparkledns
 
 import android.content.Context
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.util.UUID
 
 data class DohProvider(
     val id: String,
@@ -13,7 +15,6 @@ data class DohProvider(
 )
 
 object Providers {
-    const val CUSTOM_ID = "custom"
     const val DEFAULT_ID = "skysparkle"
 
     // Servers ship with the app; new ones arrive with app updates
@@ -76,8 +77,43 @@ object SkysparkleKey {
     fun url(key: String): String = parse(key)?.let { BASE_URL + it } ?: ""
 }
 
+// A DoH server the user added. The id keeps it selected while its address is edited
+data class CustomServer(
+    val id: String,
+    val url: String = "https://",
+    val bootstrap: String = "",
+    val http3: Boolean = false,
+) {
+    val providerId: String get() = CustomServers.PREFIX + id
+
+    // Shown in the list, the notification and the tile; empty until the address is valid
+    val name: String get() = url.trim().toHttpUrlOrNull()?.host.orEmpty()
+
+    fun toProvider() = DohProvider(providerId, name, url.trim(), parseIps(bootstrap), http3)
+}
+
+// Custom servers are kept as one line each: id, address, bootstrap IPs and HTTP/3, split by tabs
+object CustomServers {
+    const val PREFIX = "custom:"
+
+    fun newId(): String = UUID.randomUUID().toString().substring(0, 8)
+
+    fun encode(servers: List<CustomServer>): String = servers.joinToString("\n") { s ->
+        listOf(s.id, clean(s.url), clean(s.bootstrap), if (s.http3) "1" else "0").joinToString("\t")
+    }
+
+    fun decode(text: String): List<CustomServer> = text.lineSequence().mapNotNull { line ->
+        val parts = line.split('\t')
+        if (parts.size != 4 || parts[0].isEmpty()) null
+        else CustomServer(parts[0], parts[1], parts[2], parts[3] == "1")
+    }.toList()
+
+    // Tabs and line breaks would break the format; a pasted address may carry them
+    private fun clean(value: String) = value.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+}
+
 fun parseIps(raw: String): List<String> =
     raw.split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }
 
 fun DohProvider.displayName(context: Context): String =
-    if (id == Providers.CUSTOM_ID) context.getString(R.string.custom) else name
+    if (id.startsWith(CustomServers.PREFIX) && name.isEmpty()) context.getString(R.string.custom) else name

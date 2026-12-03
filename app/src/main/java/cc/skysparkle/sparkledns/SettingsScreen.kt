@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -81,18 +82,14 @@ fun SettingsScreen(
     val active by DohVpnService.active.collectAsStateWithLifecycle()
 
     var selected by remember { mutableStateOf(prefs.providerId) }
-    var customUrl by remember { mutableStateOf(prefs.customUrl) }
-    var customBootstrap by remember { mutableStateOf(prefs.customBootstrap) }
-    var customHttp3 by remember { mutableStateOf(prefs.customHttp3) }
+    var customServers by remember { mutableStateOf(prefs.customServers) }
     var keyInput by remember { mutableStateOf(prefs.skysparkleKey) }
     var testResult by rememberSaveable(stateSaver = TestResultSaver) { mutableStateOf<TestResult?>(null) }
     var shownResult by rememberSaveable(stateSaver = TestResultSaver) { mutableStateOf<TestResult?>(null) } // kept while the card animates out
     var testing by remember { mutableStateOf(false) }
     val excludedCount = remember { prefs.excludedApps.size }
 
-    val isCustom = selected == Providers.CUSTOM_ID
-    val customValid = remember(customUrl) { customUrl.trim().toHttpUrlOrNull()?.isHttps == true }
-    val selectedProvider = remember(selected, customUrl, customBootstrap, customHttp3, keyInput) { prefs.resolve() }
+    val selectedProvider = remember(selected, customServers, keyInput) { prefs.resolve() }
     val canConnect = selectedProvider.url.toHttpUrlOrNull()?.isHttps == true
 
     // Picking a server never touches a live connection; switching is an explicit action
@@ -103,6 +100,24 @@ fun SettingsScreen(
         selected = id
         prefs.providerId = id
         testResult = null
+    }
+
+    fun saveCustom(servers: List<CustomServer>) {
+        customServers = servers
+        prefs.customServers = servers
+    }
+
+    // A new server opens right away so its address can be typed in
+    fun addCustom() {
+        val server = CustomServer(CustomServers.newId())
+        saveCustom(customServers + server)
+        select(server.providerId)
+    }
+
+    // A live connection keeps running; if it used this server, "Switch to" offers the new choice
+    fun deleteCustom(server: CustomServer) {
+        saveCustom(customServers.filter { it.id != server.id })
+        if (selected == server.providerId) select(Providers.DEFAULT_ID)
     }
 
     // Signed in from the key field: the key is already saved, show it and select the server
@@ -150,60 +165,28 @@ fun SettingsScreen(
                     }
                 }
             }
-            ListDivider()
-            ServerRow(
-                title = stringResource(R.string.custom),
-                subtitle = if (customUrl.trim() == "https://" || customUrl.isBlank()) "DNS-over-HTTPS (RFC 8484)" else hostOf(customUrl),
-                selected = isCustom,
-                onClick = { select(Providers.CUSTOM_ID) },
-            )
-            AnimatedVisibility(visible = isCustom, enter = Motion.expandIn, exit = Motion.collapseOut) {
-                Column(
-                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedTextField(
-                        value = customUrl,
-                        onValueChange = { customUrl = it; prefs.customUrl = it },
-                        label = { Text(stringResource(R.string.custom_url)) },
-                        singleLine = true,
-                        isError = !customValid,
-                        shape = RoundedCornerShape(14.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                        modifier = Modifier.fillMaxWidth(),
+            customServers.forEach { server ->
+                key(server.id) {
+                    ListDivider()
+                    val isSelected = selected == server.providerId
+                    ServerRow(
+                        title = server.name.ifEmpty { stringResource(R.string.custom) },
+                        subtitle = if (server.name.isEmpty()) "DNS-over-HTTPS (RFC 8484)"
+                        else stringResource(R.string.custom) + if (server.http3) " · HTTP/3" else "",
+                        selected = isSelected,
+                        onClick = { select(server.providerId) },
                     )
-                    if (!customValid) {
-                        Text(stringResource(R.string.invalid_url), color = Palette.Blocked, fontSize = 12.sp)
-                    }
-                    OutlinedTextField(
-                        value = customBootstrap,
-                        onValueChange = { customBootstrap = it; prefs.customBootstrap = it },
-                        label = { Text(stringResource(R.string.custom_bootstrap)) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .toggleable(
-                                value = customHttp3,
-                                role = Role.Switch,
-                                onValueChange = { customHttp3 = it; prefs.customHttp3 = it },
-                            )
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.http3), color = Palette.Fg, fontSize = 15.sp)
-                            Text(stringResource(R.string.http3_note), color = Palette.Fg3, fontSize = 12.sp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        AppSwitch(checked = customHttp3, onCheckedChange = null)
+                    AnimatedVisibility(visible = isSelected, enter = Motion.expandIn, exit = Motion.collapseOut) {
+                        CustomServerEditor(
+                            server = server,
+                            onChange = { changed -> saveCustom(customServers.map { if (it.id == changed.id) changed else it }) },
+                            onDelete = { deleteCustom(server) },
+                        )
                     }
                 }
             }
+            ListDivider()
+            AddServerRow(onClick = ::addCustom)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -275,6 +258,78 @@ fun SettingsScreen(
                 onClick = onOpenAbout,
             )
         }
+    }
+}
+
+// Address, bootstrap IPs and HTTP/3 of a custom server; every change is saved at once
+@Composable
+private fun CustomServerEditor(server: CustomServer, onChange: (CustomServer) -> Unit, onDelete: () -> Unit) {
+    val valid = remember(server.url) { server.url.trim().toHttpUrlOrNull()?.isHttps == true }
+    Column(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = server.url,
+            onValueChange = { onChange(server.copy(url = it)) },
+            label = { Text(stringResource(R.string.custom_url)) },
+            singleLine = true,
+            isError = !valid,
+            shape = RoundedCornerShape(14.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!valid) {
+            Text(stringResource(R.string.invalid_url), color = Palette.Blocked, fontSize = 12.sp)
+        }
+        OutlinedTextField(
+            value = server.bootstrap,
+            onValueChange = { onChange(server.copy(bootstrap = it)) },
+            label = { Text(stringResource(R.string.custom_bootstrap)) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = server.http3,
+                    role = Role.Switch,
+                    onValueChange = { onChange(server.copy(http3 = it)) },
+                )
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.http3), color = Palette.Fg, fontSize = 15.sp)
+                Text(stringResource(R.string.http3_note), color = Palette.Fg3, fontSize = 12.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            AppSwitch(checked = server.http3, onCheckedChange = null)
+        }
+        TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Palette.Blocked, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.delete_server), color = Palette.Blocked)
+        }
+    }
+}
+
+@Composable
+private fun AddServerRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.add_server), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 

@@ -7,6 +7,8 @@
     <string name="custom_url">DoH URL</string>
     <string name="custom_bootstrap">Bootstrap IP (необязательно, через запятую)</string>
     <string name="invalid_url">Адрес должен начинаться с https://</string>
+    <string name="add_server">Добавить свой сервер</string>
+    <string name="delete_server">Удалить сервер</string>
     <string name="switch_to">Переключиться на %1$s</string>
     <string name="test">Проверить сервер</string>
     <string name="testing">Проверка…</string>

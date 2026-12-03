@@ -9,17 +9,9 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_PROVIDER, null) ?: Providers.default.id
         set(value) = sp.edit().putString(KEY_PROVIDER, value).apply()
 
-    var customUrl: String
-        get() = sp.getString(KEY_URL, null) ?: "https://"
-        set(value) = sp.edit().putString(KEY_URL, value).apply()
-
-    var customBootstrap: String
-        get() = sp.getString(KEY_BOOTSTRAP, null) ?: ""
-        set(value) = sp.edit().putString(KEY_BOOTSTRAP, value).apply()
-
-    var customHttp3: Boolean
-        get() = sp.getBoolean(KEY_HTTP3, false)
-        set(value) = sp.edit().putBoolean(KEY_HTTP3, value).apply()
+    var customServers: List<CustomServer>
+        get() = CustomServers.decode(sp.getString(KEY_CUSTOM_SERVERS, null).orEmpty())
+        set(value) = sp.edit().putString(KEY_CUSTOM_SERVERS, CustomServers.encode(value)).apply()
 
     // Access key for the Skysparkle server, created in the account at skysparkle.cc
     var skysparkleKey: String
@@ -58,20 +50,21 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_PRIVATE_DNS, null) ?: ""
         set(value) = sp.edit().putString(KEY_PRIVATE_DNS, value).apply()
 
-    // Without a key the Skysparkle entry has an empty address, so it cannot connect
-    fun resolve(): DohProvider = when (providerId) {
-        Providers.CUSTOM_ID ->
-            DohProvider(Providers.CUSTOM_ID, "Custom", customUrl.trim(), parseIps(customBootstrap), customHttp3)
-        else -> Providers.byId(providerId).let {
+    // Without a key the Skysparkle entry has an empty address, so it cannot connect.
+    // A custom server that was deleted falls back to the default one
+    fun resolve(): DohProvider {
+        val id = providerId
+        if (id.startsWith(CustomServers.PREFIX)) {
+            customServers.firstOrNull { it.providerId == id }?.let { return it.toProvider() }
+        }
+        return Providers.byId(id).let {
             if (it.id == Providers.DEFAULT_ID) it.copy(url = SkysparkleKey.url(skysparkleKey)) else it
         }
     }
 
     private companion object {
         const val KEY_PROVIDER = "provider"
-        const val KEY_URL = "custom_url"
-        const val KEY_BOOTSTRAP = "custom_bootstrap"
-        const val KEY_HTTP3 = "custom_http3"
+        const val KEY_CUSTOM_SERVERS = "custom_servers"
         const val KEY_EXCLUDED = "excluded_apps"
         const val KEY_SKYSPARKLE = "skysparkle_key"
         const val KEY_ONBOARDING = "onboarding_done"
