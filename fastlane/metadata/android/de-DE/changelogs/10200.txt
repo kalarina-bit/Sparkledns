@@ -1,0 +1,4 @@
+• Neuer Name: Skysparkle DNS, mit neuem Symbol und schwarz-weißem Look
+• Mehrere eigene DoH-Server hinzufügen und zwischen ihnen wechseln
+• Spenden laufen jetzt über Stripe
+• Bei Installation über Google Play bittet die App eventuell einmal um eine Bewertung
