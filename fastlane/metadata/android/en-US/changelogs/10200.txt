@@ -1,4 +1,5 @@
 • New name: Skysparkle DNS, with a new icon and a black and white look
 • Add several custom DoH servers and switch between them
+• Block chosen apps on Wi-Fi or mobile data (Android 10+)
 • Donations now go through Stripe
 • If you installed the app from Google Play, it may ask once for a rating

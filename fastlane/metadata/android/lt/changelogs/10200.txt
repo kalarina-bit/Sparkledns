@@ -1,4 +1,5 @@
 • Naujas pavadinimas – Skysparkle DNS, nauja piktograma ir juodai balta išvaizda
 • Galima pridėti kelis savus DoH serverius ir perjungti juos
+• Pasirinktų programėlių blokavimas per Wi-Fi ar mobiliajame tinkle (Android 10+)
 • Aukos dabar per Stripe
 • Jei programėlė įdiegta iš Google Play, ji gali vieną kartą paprašyti įvertinimo
