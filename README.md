@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Encrypted DNS over HTTPS, tracker blocklists, live query log and per-app rules</b><br>
-  <sub>Only DNS goes through the app — the rest of your traffic stays on your normal connection.</sub>
+  <sub>Only DNS goes through the app — the rest of your traffic stays on your normal connection. For Android and Windows.</sub>
 </p>
 
 <p align="center">
@@ -37,7 +37,22 @@
 - **Per-app DNS** — chosen apps bypass the tunnel.
 - **Private by design** — no analytics, no ads, no Google Play Services.
 
-## How it works
+## Windows
+
+<p align="center">
+  <img src="assets/screenshots/windows-1-private-dns.jpg" width="820" alt="Private DNS for your whole PC">
+</p>
+<p align="center">
+  <img src="assets/screenshots/windows-2-see-every-request.jpg" width="270" alt="See every request">
+  <img src="assets/screenshots/windows-3-block-trackers.jpg" width="270" alt="Block trackers and malware">
+  <img src="assets/screenshots/windows-4-independent-servers.jpg" width="270" alt="Independent servers only">
+</p>
+
+Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
+
+Download `Skysparkle.exe` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest). It asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
+
+## How it works on Android
 
 Skysparkle DNS uses Android's VPN interface to create a **local** tunnel that captures DNS traffic only. It is not a VPN service: there is no remote server and your IP address does not change.
 
