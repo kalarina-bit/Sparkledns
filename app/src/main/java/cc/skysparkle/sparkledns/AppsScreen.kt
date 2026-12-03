@@ -390,6 +390,7 @@ private val CollapsedSaver = Saver<Set<AppGroup>, String>(
 )
 
 private const val HINT_APPS = "apps"
+private const val HINT_FIREWALL = "firewall"
 
 // Apps cut off the internet on Wi-Fi, on mobile data or on both. Rules apply at once, without
 // reconnecting, while protection is on.
@@ -407,6 +408,7 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
     var apps by remember { mutableStateOf(lastAppList) }
     var search by rememberSaveable { mutableStateOf("") }
     var onlyBlocked by rememberSaveable { mutableStateOf(false) }
+    var showHint by remember { mutableStateOf(!prefs.isHintDismissed(HINT_FIREWALL)) }
 
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) { loadApps(context) }.also { lastAppList = it }
@@ -429,7 +431,16 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
                 if (!AppFirewall.supported) {
                     HintCard(stringResource(R.string.fw_needs_q), icon = R.drawable.ic_alert, tint = Palette.Blocked)
                 } else {
-                    HintCard(stringResource(R.string.fw_hint), icon = R.drawable.ic_tab_info)
+                    AnimatedVisibility(visible = showHint, enter = Motion.expandIn, exit = Motion.collapseOut) {
+                        HintCard(
+                            stringResource(R.string.fw_hint),
+                            icon = R.drawable.ic_tab_info,
+                            onDismiss = {
+                                showHint = false
+                                prefs.dismissHint(HINT_FIREWALL)
+                            },
+                        )
+                    }
                 }
             }
         }
