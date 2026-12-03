@@ -170,7 +170,7 @@
     <string name="onb_skip">スキップして別のサーバーを選ぶ</string>
     <string name="support_title">Skysparkle DNS を応援する</string>
     <string name="support_text">Skysparkle DNS は無料・オープンソースで、広告もありません。寄付は Skysparkle サーバーの運営とアプリの開発に使われます。</string>
-    <string name="support_button">Ko-fi で寄付する</string>
+    <string name="support_button">寄付する</string>
     <!-- Asking Google Play users for a rating -->
     <string name="rate_title">%1$s はいかがですか？</string>
     <string name="rate_text">アプリがお役に立っていれば、Google Play で評価をお願いします。1 分ほどで終わり、ほかの人がアプリを見つける助けになります。</string>

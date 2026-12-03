@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.dp
 
 private const val PRIVACY_POLICY = "https://skysparkle.cc/privacy?lang=en"
 private const val SOURCE_CODE = "https://github.com/kalarina-bit/Sparkledns"
-private const val DONATE = "https://ko-fi.com/skysparkle"
+private const val DONATE = "https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00"
 
 private const val APACHE_2 = "Apache License 2.0"
 private const val APACHE_2_URL = "https://www.apache.org/licenses/LICENSE-2.0"

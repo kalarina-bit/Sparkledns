@@ -170,7 +170,7 @@
     <string name="onb_skip">Praleisti, pasirinksiu kitą serverį</string>
     <string name="support_title">Paremti Skysparkle DNS</string>
     <string name="support_text">Skysparkle DNS nemokama, atvirojo kodo ir be reklamų. Aukos padengia Skysparkle serverio išlaidas ir padeda programėlei gyvuoti.</string>
-    <string name="support_button">Paaukoti per Ko-fi</string>
+    <string name="support_button">Paaukoti</string>
     <!-- Asking Google Play users for a rating -->
     <string name="rate_title">Patinka %1$s?</string>
     <string name="rate_text">Jei programėlė jums naudinga, įvertinkite ją Google Play. Tai užtruks minutę ir padės kitiems ją atrasti.</string>

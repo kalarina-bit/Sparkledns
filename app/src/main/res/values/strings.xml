@@ -171,7 +171,7 @@
     <string name="onb_skip">Skip, I\'ll choose another server</string>
     <string name="support_title">Support Skysparkle DNS</string>
     <string name="support_text">Skysparkle DNS is free, open source and has no ads. Donations pay for the Skysparkle server and keep the app going.</string>
-    <string name="support_button">Donate on Ko-fi</string>
+    <string name="support_button">Donate</string>
     <!-- Asking Google Play users for a rating -->
     <string name="rate_title">Enjoying %1$s?</string>
     <string name="rate_text">If the app is useful to you, please rate it on Google Play. It takes a minute and helps other people find it.</string>

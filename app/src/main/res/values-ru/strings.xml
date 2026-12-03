@@ -170,7 +170,7 @@
     <string name="onb_skip">Пропустить, выберу другой сервер</string>
     <string name="support_title">Поддержать Skysparkle DNS</string>
     <string name="support_text">Skysparkle DNS бесплатное, с открытым кодом и без рекламы. Пожертвования оплачивают сервер Skysparkle и помогают приложению развиваться.</string>
-    <string name="support_button">Пожертвовать через Ko-fi</string>
+    <string name="support_button">Поддержать</string>
     <!-- Asking Google Play users for a rating -->
     <string name="rate_title">Нравится %1$s?</string>
     <string name="rate_text">Если приложение вам полезно, оцените его в Google Play. Это займёт минуту и поможет другим людям его найти.</string>
