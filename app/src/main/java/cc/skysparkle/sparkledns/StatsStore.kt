@@ -119,7 +119,7 @@ object StatsStore {
             tmp.writeBytes(bytes)
             if (!tmp.renameTo(target)) tmp.delete()
         } catch (e: Exception) {
-            Log.w("SparkleDNS", "Cannot save statistics", e)
+            Log.w("SkysparkleDNS", "Cannot save statistics", e)
         }
     }
 
@@ -128,7 +128,7 @@ object StatsStore {
         return try {
             HourlyCounters.decode(source.readBytes())
         } catch (e: Exception) {
-            Log.w("SparkleDNS", "Cannot read statistics", e)
+            Log.w("SkysparkleDNS", "Cannot read statistics", e)
             null
         }
     }

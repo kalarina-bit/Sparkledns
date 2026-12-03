@@ -1,4 +1,4 @@
-<p>Apsaugokite savo DNS užklausas šifruotu DNS-over-HTTPS, o likęs interneto srautas tegul eina įprastu ryšiu. SparkleDNS leidžia valdyti DNS, nenukreipiant viso įrenginio per VPN serverį.</p>
+<p>Apsaugokite savo DNS užklausas šifruotu DNS-over-HTTPS, o likęs interneto srautas tegul eina įprastu ryšiu. Skysparkle DNS leidžia valdyti DNS, nenukreipiant viso įrenginio per VPN serverį.</p>
 
 <ul>
 <li>Siųskite DNS užklausas pasirinktam DoH serveriui pagal RFC 8484.</li>
@@ -9,6 +9,6 @@
 <li>Prisijunkite ar atsijunkite vienu palietimu arba per sparčiųjų nustatymų plytelę.</li>
 </ul>
 
-<p>SparkleDNS sukuria vietinį VPN tunelį, kuris perima tik DNS srautą. DNS užklausos keliauja į pasirinktą DoH serverį, visa kita naudoja įprastą ryšį. Pakeitus serverį prisijungus, tunelis automatiškai paleidžiamas iš naujo. Jokios analitikos ir jokių Google Play paslaugų.</p>
+<p>Skysparkle DNS sukuria vietinį VPN tunelį, kuris perima tik DNS srautą. DNS užklausos keliauja į pasirinktą DoH serverį, visa kita naudoja įprastą ryšį. Pakeitus serverį prisijungus, tunelis automatiškai paleidžiamas iš naujo. Jokios analitikos ir jokių Google Play paslaugų.</p>
 
-<p>SparkleDNS – lengvas DNS klientas Android įrenginiams su aiškiu šifruoto DNS ir domenų blokavimo valdymu. Įdiekite SparkleDNS ir perimkite savo DNS užklausų kontrolę.</p>
+<p>Skysparkle DNS – lengvas DNS klientas Android įrenginiams su aiškiu šifruoto DNS ir domenų blokavimo valdymu. Įdiekite Skysparkle DNS ir perimkite savo DNS užklausų kontrolę.</p>

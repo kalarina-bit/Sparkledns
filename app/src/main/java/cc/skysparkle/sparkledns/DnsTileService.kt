@@ -72,7 +72,7 @@ class DnsTileService : TileService() {
         try {
             startService(Intent(this, DohVpnService::class.java).setAction(action))
         } catch (e: Exception) {
-            Log.w("SparkleDNS", "Tile could not reach the service", e)
+            Log.w("SkysparkleDNS", "Tile could not reach the service", e)
             openApp()
         }
     }

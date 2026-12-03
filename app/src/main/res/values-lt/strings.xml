@@ -18,7 +18,7 @@
     <string name="crash_title">Praėjusį kartą programėlė užstrigo</string>
     <string name="copy">Kopijuoti</string>
     <string name="dismiss">Uždaryti</string>
-    <string name="hint">Android nustatymuose „Privatus DNS“ nustatytas į %1$s, todėl DNS siunčiamas ten ir apeina SparkleDNS. Perjunkite į „Automatinis“ arba „Išjungta“.</string>
+    <string name="hint">Android nustatymuose „Privatus DNS“ nustatytas į %1$s, todėl DNS siunčiamas ten ir apeina Skysparkle DNS. Perjunkite į „Automatinis“ arba „Išjungta“.</string>
     <string name="notif_channel">VPN būsena</string>
     <string name="notif_title">Apsaugota per %1$s</string>
     <string name="notif_text">DNS per HTTPS įjungtas</string>
@@ -40,7 +40,7 @@
     <string name="mon_unblock">Atblokuoti</string>
     <string name="mon_blocked_added">%1$s pridėtas į blokavimo sąrašą</string>
     <string name="mon_unblocked">%1$s pašalintas iš blokavimo sąrašo</string>
-    <string name="apps_hint">Išjungtos programėlės apeina SparkleDNS ir naudoja įprastą tinklo DNS.</string>
+    <string name="apps_hint">Išjungtos programėlės apeina Skysparkle DNS ir naudoja įprastą tinklo DNS.</string>
     <string name="apps_search">Ieškoti programėlių</string>
     <string name="apps_pending">Pakeitimai įsigalios prisijungus iš naujo</string>
     <string name="reconnect">Prisijungti iš naujo</string>
@@ -76,7 +76,7 @@
     <string name="about_privacy_policy">Privatumo politika</string>
     <string name="donate">Paaukoti</string>
     <string name="licenses_title">Atvirojo kodo licencijos</string>
-    <string name="licenses_hint">SparkleDNS sukurta naudojant šiuos atvirojo kodo projektus. Palieskite projektą, kad atidarytumėte jo puslapį.</string>
+    <string name="licenses_hint">Skysparkle DNS sukurta naudojant šiuos atvirojo kodo projektus. Palieskite projektą, kad atidarytumėte jo puslapį.</string>
     <string name="licenses_data">Blokavimo sąrašų duomenys (atsisiunčiami pagal poreikį, neįtraukti)</string>
     <string name="license_view">Peržiūrėti licenciją</string>
     <string name="back">Atgal</string>
@@ -122,7 +122,7 @@
     <string name="my_domains_desc">Domenai, kuriuos užblokavote patys. Blokuojami ir subdomenai.</string>
     <string name="bl_add_list">Pridėti blokavimo sąrašą</string>
     <string name="settings_general">Bendrieji</string>
-    <string name="settings_apps">Programėlės be SparkleDNS</string>
+    <string name="settings_apps">Programėlės be Skysparkle DNS</string>
     <string name="settings_apps_desc">Pasirinktos programėlės naudoja įprastą tinklo DNS</string>
     <string name="chart_empty">Duomenų dar nėra. Prisijungus grafikas pildysis kas valandą.</string>
     <string name="companies_wait">Renkami duomenys: %1$d iš %2$d užklausų</string>
@@ -133,11 +133,11 @@
     <string name="change_server">Keisti serverį</string>
     <string name="alert_channel">Apsaugos įspėjimai</string>
     <string name="alert_stopped_title">DNS apsauga išjungta</string>
-    <string name="alert_stopped_text">Tunelis nustojo veikti, DNS nebešifruojamas. Atidarykite SparkleDNS, kad prisijungtumėte iš naujo.</string>
+    <string name="alert_stopped_text">Tunelis nustojo veikti, DNS nebešifruojamas. Atidarykite Skysparkle DNS, kad prisijungtumėte iš naujo.</string>
     <string name="alert_bad_url_title">DNS apsauga nepaleista</string>
-    <string name="alert_bad_url_text">Serverio adresas nėra tinkamas HTTPS adresas. Atidarykite SparkleDNS ir patikrinkite serverį.</string>
+    <string name="alert_bad_url_text">Serverio adresas nėra tinkamas HTTPS adresas. Atidarykite Skysparkle DNS ir patikrinkite serverį.</string>
     <string name="alert_lockdown_title">DNS serveris nepasiekiamas</string>
-    <string name="alert_lockdown_text">Įjungta „Blokuoti ryšius be VPN“, todėl SparkleDNS negali pasiekti DNS serverio ir užklausos nepavyksta. Išjunkite tai Android VPN nustatymuose.</string>
+    <string name="alert_lockdown_text">Įjungta „Blokuoti ryšius be VPN“, todėl Skysparkle DNS negali pasiekti DNS serverio ir užklausos nepavyksta. Išjunkite tai Android VPN nustatymuose.</string>
     <string name="sign_in">Prisijungti su Skysparkle</string>
     <string name="sign_in_again">Prisijungti iš naujo</string>
     <string name="sign_in_working">Jungiamasi…</string>
@@ -152,8 +152,8 @@
     <string name="sign_in_network">Nėra ryšio su skysparkle.cc. Patikrinkite internetą ir bandykite dar kartą.</string>
     <string name="key_needed">SkySparkle serveriui reikia asmeninio prieigos rakto. Tai nemokama: prisijunkite su Skysparkle, ir programėlė gaus raktą pati.</string>
     <string name="key_add">Prisijungti</string>
-    <string name="alert_no_key_text">SkySparkle serveriui reikia prieigos rakto. Atidarykite SparkleDNS ir skiltyje „Nustatymai“ prisijunkite su Skysparkle.</string>
-    <string name="onb_welcome_title">Sveiki atvykę į SparkleDNS</string>
+    <string name="alert_no_key_text">SkySparkle serveriui reikia prieigos rakto. Atidarykite Skysparkle DNS ir skiltyje „Nustatymai“ prisijunkite su Skysparkle.</string>
+    <string name="onb_welcome_title">Sveiki atvykę į Skysparkle DNS</string>
     <string name="onb_welcome_text">Privatus DNS visam telefonui, be didžiųjų technologijų įmonių serverių.</string>
     <string name="onb_point_encrypt">Šifruoja kiekvieną DNS užklausą per DNS-over-HTTPS</string>
     <string name="onb_point_block">Blokuoja reklamas ir sekiklius visose programėlėse</string>
@@ -166,7 +166,7 @@
     <string name="onb_next">Toliau</string>
     <string name="onb_done">Pradėti</string>
     <string name="onb_skip">Praleisti, pasirinksiu kitą serverį</string>
-    <string name="support_title">Paremti SparkleDNS</string>
-    <string name="support_text">SparkleDNS nemokama, atvirojo kodo ir be reklamų. Aukos padengia Skysparkle serverio išlaidas ir padeda programėlei gyvuoti.</string>
+    <string name="support_title">Paremti Skysparkle DNS</string>
+    <string name="support_text">Skysparkle DNS nemokama, atvirojo kodo ir be reklamų. Aukos padengia Skysparkle serverio išlaidas ir padeda programėlei gyvuoti.</string>
     <string name="support_button">Paaukoti per Ko-fi</string>
 </resources>

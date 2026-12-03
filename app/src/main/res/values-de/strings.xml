@@ -18,7 +18,7 @@
     <string name="crash_title">Die App ist beim letzten Mal abgestürzt</string>
     <string name="copy">Kopieren</string>
     <string name="dismiss">Schließen</string>
-    <string name="hint">„Privates DNS“ ist in den Android-Einstellungen auf %1$s gesetzt. DNS geht deshalb dorthin und umgeht SparkleDNS. Stelle es auf „Automatisch“ oder „Aus“.</string>
+    <string name="hint">„Privates DNS“ ist in den Android-Einstellungen auf %1$s gesetzt. DNS geht deshalb dorthin und umgeht Skysparkle DNS. Stelle es auf „Automatisch“ oder „Aus“.</string>
     <string name="notif_channel">VPN-Status</string>
     <string name="notif_title">Geschützt über %1$s</string>
     <string name="notif_text">DNS über HTTPS ist aktiv</string>
@@ -40,7 +40,7 @@
     <string name="mon_unblock">Freigeben</string>
     <string name="mon_blocked_added">%1$s zur Sperrliste hinzugefügt</string>
     <string name="mon_unblocked">%1$s von der Sperrliste entfernt</string>
-    <string name="apps_hint">Ausgeschaltete Apps umgehen SparkleDNS und nutzen das normale DNS des Netzwerks.</string>
+    <string name="apps_hint">Ausgeschaltete Apps umgehen Skysparkle DNS und nutzen das normale DNS des Netzwerks.</string>
     <string name="apps_search">Apps suchen</string>
     <string name="apps_pending">Änderungen gelten nach dem erneuten Verbinden</string>
     <string name="reconnect">Neu verbinden</string>
@@ -76,7 +76,7 @@
     <string name="about_privacy_policy">Datenschutzerklärung</string>
     <string name="donate">Spenden</string>
     <string name="licenses_title">Open-Source-Lizenzen</string>
-    <string name="licenses_hint">SparkleDNS basiert auf diesen Open-Source-Projekten. Tippe auf ein Projekt, um seine Seite zu öffnen.</string>
+    <string name="licenses_hint">Skysparkle DNS basiert auf diesen Open-Source-Projekten. Tippe auf ein Projekt, um seine Seite zu öffnen.</string>
     <string name="licenses_data">Sperrlisten-Daten (bei Bedarf geladen, nicht enthalten)</string>
     <string name="license_view">Lizenz ansehen</string>
     <string name="back">Zurück</string>
@@ -122,7 +122,7 @@
     <string name="my_domains_desc">Domains, die du selbst blockiert hast. Subdomains werden ebenfalls blockiert.</string>
     <string name="bl_add_list">Neue Blockliste hinzufügen</string>
     <string name="settings_general">Allgemein</string>
-    <string name="settings_apps">Apps ohne SparkleDNS</string>
+    <string name="settings_apps">Apps ohne Skysparkle DNS</string>
     <string name="settings_apps_desc">Ausgewählte Apps nutzen das normale DNS des Netzwerks</string>
     <string name="chart_empty">Noch keine Daten. Nach dem Verbinden füllt sich das Diagramm Stunde für Stunde.</string>
     <string name="companies_wait">Daten werden gesammelt: %1$d von %2$d Anfragen</string>
@@ -133,11 +133,11 @@
     <string name="change_server">Server wechseln</string>
     <string name="alert_channel">Schutzwarnungen</string>
     <string name="alert_stopped_title">DNS-Schutz beendet</string>
-    <string name="alert_stopped_text">Der Tunnel funktioniert nicht mehr, DNS ist nicht mehr verschlüsselt. Öffne SparkleDNS, um dich erneut zu verbinden.</string>
+    <string name="alert_stopped_text">Der Tunnel funktioniert nicht mehr, DNS ist nicht mehr verschlüsselt. Öffne Skysparkle DNS, um dich erneut zu verbinden.</string>
     <string name="alert_bad_url_title">DNS-Schutz nicht gestartet</string>
-    <string name="alert_bad_url_text">Die Serveradresse ist keine gültige HTTPS-URL. Öffne SparkleDNS und prüfe den Server.</string>
+    <string name="alert_bad_url_text">Die Serveradresse ist keine gültige HTTPS-URL. Öffne Skysparkle DNS und prüfe den Server.</string>
     <string name="alert_lockdown_title">DNS-Server nicht erreichbar</string>
-    <string name="alert_lockdown_text">„Verbindungen ohne VPN blockieren“ ist aktiv, daher erreicht SparkleDNS den DNS-Server nicht und Anfragen schlagen fehl. Schalte es in den VPN-Einstellungen von Android aus.</string>
+    <string name="alert_lockdown_text">„Verbindungen ohne VPN blockieren“ ist aktiv, daher erreicht Skysparkle DNS den DNS-Server nicht und Anfragen schlagen fehl. Schalte es in den VPN-Einstellungen von Android aus.</string>
     <string name="sign_in">Mit Skysparkle anmelden</string>
     <string name="sign_in_again">Erneut anmelden</string>
     <string name="sign_in_working">Anmeldung läuft…</string>
@@ -152,8 +152,8 @@
     <string name="sign_in_network">Keine Verbindung zu skysparkle.cc. Prüfe das Internet und versuche es erneut.</string>
     <string name="key_needed">Der SkySparkle-Server braucht einen persönlichen Zugangsschlüssel. Er ist kostenlos: Melde dich mit Skysparkle an, und die App holt den Schlüssel selbst.</string>
     <string name="key_add">Anmelden</string>
-    <string name="alert_no_key_text">Der SkySparkle-Server braucht einen Zugangsschlüssel. Öffne SparkleDNS und melde dich unter Einstellungen mit Skysparkle an.</string>
-    <string name="onb_welcome_title">Willkommen bei SparkleDNS</string>
+    <string name="alert_no_key_text">Der SkySparkle-Server braucht einen Zugangsschlüssel. Öffne Skysparkle DNS und melde dich unter Einstellungen mit Skysparkle an.</string>
+    <string name="onb_welcome_title">Willkommen bei Skysparkle DNS</string>
     <string name="onb_welcome_text">Privates DNS für dein ganzes Handy, ohne Server der großen Tech-Konzerne.</string>
     <string name="onb_point_encrypt">Verschlüsselt jede DNS-Anfrage mit DNS-over-HTTPS</string>
     <string name="onb_point_block">Blockiert Werbung und Tracker in allen Apps</string>
@@ -166,7 +166,7 @@
     <string name="onb_next">Weiter</string>
     <string name="onb_done">Starten</string>
     <string name="onb_skip">Überspringen, ich wähle einen anderen Server</string>
-    <string name="support_title">SparkleDNS unterstützen</string>
-    <string name="support_text">SparkleDNS ist kostenlos, quelloffen und werbefrei. Spenden finanzieren den Skysparkle-Server und halten die App am Leben.</string>
+    <string name="support_title">Skysparkle DNS unterstützen</string>
+    <string name="support_text">Skysparkle DNS ist kostenlos, quelloffen und werbefrei. Spenden finanzieren den Skysparkle-Server und halten die App am Leben.</string>
     <string name="support_button">Auf Ko-fi spenden</string>
 </resources>

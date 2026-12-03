@@ -1,4 +1,4 @@
-# Contributing to SparkleDNS
+# Contributing to Skysparkle DNS
 
 Thanks for wanting to help! This guide explains where to contribute, what fits the project and how to send changes.
 
@@ -59,7 +59,7 @@ Blocklist presets must be public, actively maintained and licensed for this kind
 
 ## Translations
 
-SparkleDNS is available in exactly six languages: English, Russian, German, Japanese, Lithuanian and Chinese. Fixes to these are welcome; new languages are not accepted.
+Skysparkle DNS is available in exactly six languages: English, Russian, German, Japanese, Lithuanian and Chinese. Fixes to these are welcome; new languages are not accepted.
 
 - App strings: `app/src/main/res/values-<lang>/strings.xml` (English is `values/`).
 - Store listing: `fastlane/metadata/android/<locale>/`.

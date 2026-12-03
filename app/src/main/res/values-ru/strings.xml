@@ -18,7 +18,7 @@
     <string name="crash_title">Приложение упало в прошлый раз</string>
     <string name="copy">Копировать</string>
     <string name="dismiss">Скрыть</string>
-    <string name="hint">В настройках Android «Частный DNS» задан как %1$s, поэтому DNS идёт туда, мимо SparkleDNS. Переключите его на «Автоматически» или «Отключено».</string>
+    <string name="hint">В настройках Android «Частный DNS» задан как %1$s, поэтому DNS идёт туда, мимо Skysparkle DNS. Переключите его на «Автоматически» или «Отключено».</string>
     <string name="notif_channel">Статус VPN</string>
     <string name="notif_title">Защищено через %1$s</string>
     <string name="notif_text">DNS через HTTPS активен</string>
@@ -40,7 +40,7 @@
     <string name="mon_unblock">Разблокировать</string>
     <string name="mon_blocked_added">%1$s добавлен в блоклист</string>
     <string name="mon_unblocked">%1$s убран из блоклиста</string>
-    <string name="apps_hint">Выключенные приложения идут мимо SparkleDNS и используют обычный DNS сети.</string>
+    <string name="apps_hint">Выключенные приложения идут мимо Skysparkle DNS и используют обычный DNS сети.</string>
     <string name="apps_search">Поиск приложений</string>
     <string name="apps_pending">Изменения вступят в силу после переподключения</string>
     <string name="reconnect">Переподключить</string>
@@ -76,7 +76,7 @@
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="donate">Пожертвовать</string>
     <string name="licenses_title">Лицензии открытого ПО</string>
-    <string name="licenses_hint">SparkleDNS построен на этих проектах с открытым кодом. Нажмите на проект, чтобы открыть его страницу.</string>
+    <string name="licenses_hint">Skysparkle DNS построен на этих проектах с открытым кодом. Нажмите на проект, чтобы открыть его страницу.</string>
     <string name="licenses_data">Данные блоклистов (загружаются по запросу, не входят в приложение)</string>
     <string name="license_view">Текст лицензии</string>
     <string name="back">Назад</string>
@@ -122,7 +122,7 @@
     <string name="my_domains_desc">Домены, которые вы заблокировали сами. Поддомены блокируются тоже.</string>
     <string name="bl_add_list">Добавить блок-лист</string>
     <string name="settings_general">Общие</string>
-    <string name="settings_apps">Приложения без SparkleDNS</string>
+    <string name="settings_apps">Приложения без Skysparkle DNS</string>
     <string name="settings_apps_desc">Выбранные приложения используют обычный DNS сети</string>
     <string name="chart_empty">Данных пока нет. После подключения график будет заполняться по часам.</string>
     <string name="companies_wait">Собираем данные: %1$d из %2$d запросов</string>
@@ -133,11 +133,11 @@
     <string name="change_server">Сменить сервер</string>
     <string name="alert_channel">Предупреждения о защите</string>
     <string name="alert_stopped_title">Защита DNS отключена</string>
-    <string name="alert_stopped_text">Туннель перестал работать, DNS больше не шифруется. Откройте SparkleDNS, чтобы подключиться снова.</string>
+    <string name="alert_stopped_text">Туннель перестал работать, DNS больше не шифруется. Откройте Skysparkle DNS, чтобы подключиться снова.</string>
     <string name="alert_bad_url_title">Защита DNS не запущена</string>
-    <string name="alert_bad_url_text">Адрес сервера не является корректным HTTPS-адресом. Откройте SparkleDNS и проверьте сервер.</string>
+    <string name="alert_bad_url_text">Адрес сервера не является корректным HTTPS-адресом. Откройте Skysparkle DNS и проверьте сервер.</string>
     <string name="alert_lockdown_title">DNS-сервер недоступен</string>
-    <string name="alert_lockdown_text">Включено «Блокировать соединения без VPN», поэтому SparkleDNS не может связаться с DNS-сервером и запросы не проходят. Отключите это в настройках VPN Android.</string>
+    <string name="alert_lockdown_text">Включено «Блокировать соединения без VPN», поэтому Skysparkle DNS не может связаться с DNS-сервером и запросы не проходят. Отключите это в настройках VPN Android.</string>
     <string name="sign_in">Войти через Skysparkle</string>
     <string name="sign_in_again">Войти заново</string>
     <string name="sign_in_working">Выполняется вход…</string>
@@ -152,8 +152,8 @@
     <string name="sign_in_network">Нет связи с skysparkle.cc. Проверьте интернет и попробуйте ещё раз.</string>
     <string name="key_needed">Серверу SkySparkle нужен личный ключ доступа. Это бесплатно: войдите через Skysparkle, и приложение получит ключ само.</string>
     <string name="key_add">Войти</string>
-    <string name="alert_no_key_text">Серверу SkySparkle нужен ключ доступа. Откройте SparkleDNS и войдите через Skysparkle в разделе «Настройки».</string>
-    <string name="onb_welcome_title">Добро пожаловать в SparkleDNS</string>
+    <string name="alert_no_key_text">Серверу SkySparkle нужен ключ доступа. Откройте Skysparkle DNS и войдите через Skysparkle в разделе «Настройки».</string>
+    <string name="onb_welcome_title">Добро пожаловать в Skysparkle DNS</string>
     <string name="onb_welcome_text">Приватный DNS для всего телефона, без серверов крупных корпораций.</string>
     <string name="onb_point_encrypt">Шифрует каждый DNS-запрос через DNS-over-HTTPS</string>
     <string name="onb_point_block">Блокирует рекламу и трекеры во всех приложениях</string>
@@ -166,7 +166,7 @@
     <string name="onb_next">Далее</string>
     <string name="onb_done">Начать</string>
     <string name="onb_skip">Пропустить, выберу другой сервер</string>
-    <string name="support_title">Поддержать SparkleDNS</string>
-    <string name="support_text">SparkleDNS бесплатное, с открытым кодом и без рекламы. Пожертвования оплачивают сервер Skysparkle и помогают приложению развиваться.</string>
+    <string name="support_title">Поддержать Skysparkle DNS</string>
+    <string name="support_text">Skysparkle DNS бесплатное, с открытым кодом и без рекламы. Пожертвования оплачивают сервер Skysparkle и помогают приложению развиваться.</string>
     <string name="support_button">Пожертвовать через Ko-fi</string>
 </resources>

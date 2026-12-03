@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Benchmarks two APKs of SparkleDNS on one device or emulator and prints medians side by side:
+# Benchmarks two APKs of Skysparkle DNS on one device or emulator and prints medians side by side:
 # cold start, memory, CPU while in the background and scroll jank on the Apps tab.
 # Rounds alternate the order of the APKs so device drift affects both alike.
 # Needs a rooted device (an emulator image without Play Store) to drop the page cache.

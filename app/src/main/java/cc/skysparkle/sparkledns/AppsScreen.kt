@@ -269,7 +269,7 @@ private fun GroupHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        // Checked: whole group goes through SparkleDNS
+        // Checked: whole group goes through Skysparkle DNS
         TriStateCheckbox(state = state, onClick = { onSetAll(state != ToggleableState.On) })
         Icon(
             painterResource(R.drawable.ic_expand),

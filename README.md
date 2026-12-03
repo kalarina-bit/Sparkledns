@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon-rounded.png" width="104" alt="SparkleDNS icon">
+  <img src="assets/icon-rounded.png" width="104" alt="Skysparkle DNS icon">
 </p>
 
-<h1 align="center">SparkleDNS: Private DNS &amp; DoH</h1>
+<h1 align="center">Skysparkle DNS: Private DNS &amp; DoH</h1>
 
 <p align="center">
   <b>Encrypted DNS over HTTPS, tracker blocklists, live query log and per-app rules</b><br>
@@ -39,14 +39,14 @@
 
 ## How it works
 
-SparkleDNS uses Android's VPN interface to create a **local** tunnel that captures DNS traffic only. It is not a VPN service: there is no remote server and your IP address does not change.
+Skysparkle DNS uses Android's VPN interface to create a **local** tunnel that captures DNS traffic only. It is not a VPN service: there is no remote server and your IP address does not change.
 
 ## Verify the APK
 
 Every official APK is signed with the same key:
 
 ```sh
-apksigner verify --print-certs SparkleDNS-v<version>.apk
+apksigner verify --print-certs SkysparkleDNS-v<version>.apk
 ```
 
 ```

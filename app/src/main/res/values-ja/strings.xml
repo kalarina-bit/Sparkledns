@@ -18,7 +18,7 @@
     <string name="crash_title">前回アプリがクラッシュしました</string>
     <string name="copy">コピー</string>
     <string name="dismiss">閉じる</string>
-    <string name="hint">Android の設定で「プライベート DNS」が %1$s に設定されているため、DNS はそちらへ送られ SparkleDNS を経由しません。「自動」または「OFF」に切り替えてください。</string>
+    <string name="hint">Android の設定で「プライベート DNS」が %1$s に設定されているため、DNS はそちらへ送られ Skysparkle DNS を経由しません。「自動」または「OFF」に切り替えてください。</string>
     <string name="notif_channel">VPN の状態</string>
     <string name="notif_title">%1$s 経由で保護中</string>
     <string name="notif_text">DNS over HTTPS が有効です</string>
@@ -40,7 +40,7 @@
     <string name="mon_unblock">ブロック解除</string>
     <string name="mon_blocked_added">%1$s をブロックリストに追加しました</string>
     <string name="mon_unblocked">%1$s をブロックリストから削除しました</string>
-    <string name="apps_hint">オフにしたアプリは SparkleDNS を経由せず、ネットワークの通常の DNS を使います。</string>
+    <string name="apps_hint">オフにしたアプリは Skysparkle DNS を経由せず、ネットワークの通常の DNS を使います。</string>
     <string name="apps_search">アプリを検索</string>
     <string name="apps_pending">変更は再接続後に反映されます</string>
     <string name="reconnect">再接続</string>
@@ -76,7 +76,7 @@
     <string name="about_privacy_policy">プライバシーポリシー</string>
     <string name="donate">寄付する</string>
     <string name="licenses_title">オープンソースライセンス</string>
-    <string name="licenses_hint">SparkleDNS は以下のオープンソースプロジェクトで作られています。タップするとプロジェクトのページを開きます。</string>
+    <string name="licenses_hint">Skysparkle DNS は以下のオープンソースプロジェクトで作られています。タップするとプロジェクトのページを開きます。</string>
     <string name="licenses_data">ブロックリストのデータ（必要なときにダウンロード、同梱なし）</string>
     <string name="license_view">ライセンスを見る</string>
     <string name="back">戻る</string>
@@ -122,7 +122,7 @@
     <string name="my_domains_desc">自分でブロックしたドメイン。サブドメインもブロックされます。</string>
     <string name="bl_add_list">ブロックリストを追加</string>
     <string name="settings_general">一般</string>
-    <string name="settings_apps">SparkleDNS を使わないアプリ</string>
+    <string name="settings_apps">Skysparkle DNS を使わないアプリ</string>
     <string name="settings_apps_desc">選んだアプリはネットワークの通常の DNS を使います</string>
     <string name="chart_empty">まだデータがありません。接続すると 1 時間ごとにグラフが埋まっていきます。</string>
     <string name="companies_wait">データ収集中: %2$d 件中 %1$d 件</string>
@@ -133,11 +133,11 @@
     <string name="change_server">サーバーを変更</string>
     <string name="alert_channel">保護に関する警告</string>
     <string name="alert_stopped_title">DNS 保護が停止しました</string>
-    <string name="alert_stopped_text">トンネルが動作しなくなったため、DNS は暗号化されていません。SparkleDNS を開いて再接続してください。</string>
+    <string name="alert_stopped_text">トンネルが動作しなくなったため、DNS は暗号化されていません。Skysparkle DNS を開いて再接続してください。</string>
     <string name="alert_bad_url_title">DNS 保護を開始できません</string>
-    <string name="alert_bad_url_text">サーバーのアドレスが有効な HTTPS URL ではありません。SparkleDNS を開いてサーバーを確認してください。</string>
+    <string name="alert_bad_url_text">サーバーのアドレスが有効な HTTPS URL ではありません。Skysparkle DNS を開いてサーバーを確認してください。</string>
     <string name="alert_lockdown_title">DNS サーバーに接続できません</string>
-    <string name="alert_lockdown_text">「VPN なしの接続をブロック」がオンのため、SparkleDNS は DNS サーバーに接続できず、名前解決に失敗します。Android の VPN 設定でオフにしてください。</string>
+    <string name="alert_lockdown_text">「VPN なしの接続をブロック」がオンのため、Skysparkle DNS は DNS サーバーに接続できず、名前解決に失敗します。Android の VPN 設定でオフにしてください。</string>
     <string name="sign_in">Skysparkle でサインイン</string>
     <string name="sign_in_again">もう一度サインイン</string>
     <string name="sign_in_working">サインイン中…</string>
@@ -152,8 +152,8 @@
     <string name="sign_in_network">skysparkle.cc に接続できません。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="key_needed">SkySparkle サーバーには個人用のアクセスキーが必要です。無料です：Skysparkle でサインインすると、アプリが自動でキーを取得します。</string>
     <string name="key_add">サインイン</string>
-    <string name="alert_no_key_text">SkySparkle サーバーにはアクセスキーが必要です。SparkleDNS を開き、「設定」で Skysparkle にサインインしてください。</string>
-    <string name="onb_welcome_title">SparkleDNS へようこそ</string>
+    <string name="alert_no_key_text">SkySparkle サーバーにはアクセスキーが必要です。Skysparkle DNS を開き、「設定」で Skysparkle にサインインしてください。</string>
+    <string name="onb_welcome_title">Skysparkle DNS へようこそ</string>
     <string name="onb_welcome_text">大手 IT 企業のサーバーを使わない、スマホ全体のプライベート DNS。</string>
     <string name="onb_point_encrypt">DNS-over-HTTPS ですべての DNS 問い合わせを暗号化</string>
     <string name="onb_point_block">すべてのアプリで広告とトラッカーをブロック</string>
@@ -166,7 +166,7 @@
     <string name="onb_next">次へ</string>
     <string name="onb_done">開始</string>
     <string name="onb_skip">スキップして別のサーバーを選ぶ</string>
-    <string name="support_title">SparkleDNS を応援する</string>
-    <string name="support_text">SparkleDNS は無料・オープンソースで、広告もありません。寄付は Skysparkle サーバーの運営とアプリの開発に使われます。</string>
+    <string name="support_title">Skysparkle DNS を応援する</string>
+    <string name="support_text">Skysparkle DNS は無料・オープンソースで、広告もありません。寄付は Skysparkle サーバーの運営とアプリの開発に使われます。</string>
     <string name="support_button">Ko-fi で寄付する</string>
 </resources>

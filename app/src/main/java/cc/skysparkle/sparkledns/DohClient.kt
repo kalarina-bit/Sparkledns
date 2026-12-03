@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private const val DNS_MESSAGE = "application/dns-message"
 private const val MAX_DNS_SIZE = 65535
-private const val TAG = "SparkleDNS"
+private const val TAG = "SkysparkleDNS"
 
 // RFC 8484 client. HTTP/3 goes through the platform HttpEngine (Android 14+, no extra libraries),
 // everything else and older devices use OkHttp with HTTP/2.

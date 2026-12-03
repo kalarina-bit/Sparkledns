@@ -75,8 +75,8 @@ private enum class ActivityFilter(@StringRes val label: Int) {
 
 private val TimeFormat = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
 
-// Colors of the company slices, then the rest
-private val SliceColors = listOf(Palette.Accent, Color(0xFFE6E8EE), Color(0xFF7C69E8), Color(0xFFC9A36A))
+// Colors of the company slices, then the rest: shades from white to graphite
+private val SliceColors = listOf(Palette.Accent, Color(0xFFB9B9C0), Color(0xFF84848C), Color(0xFF5A5A62))
 private val OtherColor = Palette.Track
 
 private class Slice(val label: String, val share: Float, val color: Color)

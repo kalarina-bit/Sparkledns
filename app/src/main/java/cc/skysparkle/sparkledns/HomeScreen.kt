@@ -299,7 +299,7 @@ fun HomeScreen(
                 report = shownReport,
                 onCopy = {
                     context.getSystemService(ClipboardManager::class.java)
-                        .setPrimaryClip(ClipData.newPlainText("SparkleDNS crash", shownReport))
+                        .setPrimaryClip(ClipData.newPlainText("Skysparkle DNS crash", shownReport))
                 },
                 onDismiss = { CrashLog.clear(context) },
             )
@@ -397,6 +397,8 @@ private fun StatusCard(
 private fun PowerToggle(on: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val track by animateColorAsState(if (on) Palette.Accent else Palette.Track, Motion.color, label = "track")
     val knob by animateDpAsState(if (on) 70.dp else 0.dp, tween(320, easing = Motion.Emphasized), label = "knob")
+    // The track turns white when on, so the knob turns dark to stay visible
+    val knobColor by animateColorAsState(if (on) Palette.AccentInk else Color.White, Motion.color, label = "knobColor")
     val description = stringResource(if (on) R.string.disconnect else R.string.connect)
     Box(
         modifier = Modifier
@@ -423,7 +425,7 @@ private fun PowerToggle(on: Boolean, enabled: Boolean, onToggle: () -> Unit) {
                 .offset { IntOffset(knob.roundToPx(), 0) }
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color.White),
+                .drawBehind { drawRect(knobColor) },
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(14.dp)) {

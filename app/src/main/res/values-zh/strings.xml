@@ -18,7 +18,7 @@
     <string name="crash_title">应用上次崩溃了</string>
     <string name="copy">复制</string>
     <string name="dismiss">关闭</string>
-    <string name="hint">Android 设置中的“私人 DNS”被设为 %1$s，因此 DNS 会发往那里并绕过 SparkleDNS。请将其切换为“自动”或“关闭”。</string>
+    <string name="hint">Android 设置中的“私人 DNS”被设为 %1$s，因此 DNS 会发往那里并绕过 Skysparkle DNS。请将其切换为“自动”或“关闭”。</string>
     <string name="notif_channel">VPN 状态</string>
     <string name="notif_title">已通过 %1$s 保护</string>
     <string name="notif_text">DNS over HTTPS 已启用</string>
@@ -40,7 +40,7 @@
     <string name="mon_unblock">取消屏蔽</string>
     <string name="mon_blocked_added">已将 %1$s 加入屏蔽列表</string>
     <string name="mon_unblocked">已将 %1$s 从屏蔽列表移除</string>
-    <string name="apps_hint">关闭的应用会绕过 SparkleDNS，使用网络的常规 DNS。</string>
+    <string name="apps_hint">关闭的应用会绕过 Skysparkle DNS，使用网络的常规 DNS。</string>
     <string name="apps_search">搜索应用</string>
     <string name="apps_pending">更改将在重新连接后生效</string>
     <string name="reconnect">重新连接</string>
@@ -76,7 +76,7 @@
     <string name="about_privacy_policy">隐私政策</string>
     <string name="donate">捐赠</string>
     <string name="licenses_title">开源许可</string>
-    <string name="licenses_hint">SparkleDNS 使用了以下开源项目。点按项目可打开其页面。</string>
+    <string name="licenses_hint">Skysparkle DNS 使用了以下开源项目。点按项目可打开其页面。</string>
     <string name="licenses_data">屏蔽列表数据（按需下载，未内置）</string>
     <string name="license_view">查看许可</string>
     <string name="back">返回</string>
@@ -122,7 +122,7 @@
     <string name="my_domains_desc">你自己屏蔽的域名。子域名也会被屏蔽。</string>
     <string name="bl_add_list">添加屏蔽列表</string>
     <string name="settings_general">通用</string>
-    <string name="settings_apps">不使用 SparkleDNS 的应用</string>
+    <string name="settings_apps">不使用 Skysparkle DNS 的应用</string>
     <string name="settings_apps_desc">选中的应用使用网络的常规 DNS</string>
     <string name="chart_empty">暂无数据。连接后，图表会按小时逐步填充。</string>
     <string name="companies_wait">正在收集数据：%1$d / %2$d 个请求</string>
@@ -133,11 +133,11 @@
     <string name="change_server">更换服务器</string>
     <string name="alert_channel">保护警告</string>
     <string name="alert_stopped_title">DNS 保护已停止</string>
-    <string name="alert_stopped_text">隧道已停止工作，DNS 不再加密。请打开 SparkleDNS 重新连接。</string>
+    <string name="alert_stopped_text">隧道已停止工作，DNS 不再加密。请打开 Skysparkle DNS 重新连接。</string>
     <string name="alert_bad_url_title">DNS 保护未启动</string>
-    <string name="alert_bad_url_text">服务器地址不是有效的 HTTPS 网址。请打开 SparkleDNS 检查服务器。</string>
+    <string name="alert_bad_url_text">服务器地址不是有效的 HTTPS 网址。请打开 Skysparkle DNS 检查服务器。</string>
     <string name="alert_lockdown_title">无法连接 DNS 服务器</string>
-    <string name="alert_lockdown_text">已开启“屏蔽未使用 VPN 的连接”，SparkleDNS 无法连接 DNS 服务器，解析会失败。请在 Android 的 VPN 设置中关闭该选项。</string>
+    <string name="alert_lockdown_text">已开启“屏蔽未使用 VPN 的连接”，Skysparkle DNS 无法连接 DNS 服务器，解析会失败。请在 Android 的 VPN 设置中关闭该选项。</string>
     <string name="sign_in">使用 Skysparkle 登录</string>
     <string name="sign_in_again">重新登录</string>
     <string name="sign_in_working">正在登录…</string>
@@ -152,8 +152,8 @@
     <string name="sign_in_network">无法连接 skysparkle.cc。请检查网络后重试。</string>
     <string name="key_needed">SkySparkle 服务器需要个人访问密钥。完全免费：使用 Skysparkle 登录，应用会自动获取密钥。</string>
     <string name="key_add">登录</string>
-    <string name="alert_no_key_text">SkySparkle 服务器需要访问密钥。请打开 SparkleDNS，在“设置”中使用 Skysparkle 登录。</string>
-    <string name="onb_welcome_title">欢迎使用 SparkleDNS</string>
+    <string name="alert_no_key_text">SkySparkle 服务器需要访问密钥。请打开 Skysparkle DNS，在“设置”中使用 Skysparkle 登录。</string>
+    <string name="onb_welcome_title">欢迎使用 Skysparkle DNS</string>
     <string name="onb_welcome_text">为整部手机提供私密 DNS，不使用大型科技公司的服务器。</string>
     <string name="onb_point_encrypt">通过 DNS-over-HTTPS 加密每一次 DNS 查询</string>
     <string name="onb_point_block">在所有应用中拦截广告和跟踪器</string>
@@ -166,7 +166,7 @@
     <string name="onb_next">下一步</string>
     <string name="onb_done">开始</string>
     <string name="onb_skip">跳过，我选择其他服务器</string>
-    <string name="support_title">支持 SparkleDNS</string>
-    <string name="support_text">SparkleDNS 免费、开源且无广告。捐助用于支付 Skysparkle 服务器的费用，让应用持续发展。</string>
+    <string name="support_title">支持 Skysparkle DNS</string>
+    <string name="support_text">Skysparkle DNS 免费、开源且无广告。捐助用于支付 Skysparkle 服务器的费用，让应用持续发展。</string>
     <string name="support_button">通过 Ko-fi 捐助</string>
 </resources>

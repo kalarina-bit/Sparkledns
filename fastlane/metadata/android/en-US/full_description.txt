@@ -1,4 +1,4 @@
-<p>Protect your DNS requests with encrypted DNS-over-HTTPS, while your other internet traffic stays on its normal connection. SparkleDNS gives you control over DNS without routing your whole device through a VPN server.</p>
+<p>Protect your DNS requests with encrypted DNS-over-HTTPS, while your other internet traffic stays on its normal connection. Skysparkle DNS gives you control over DNS without routing your whole device through a VPN server.</p>
 
 <ul>
 <li>Send DNS queries to your chosen DoH server using RFC 8484.</li>
@@ -9,6 +9,6 @@
 <li>Connect or disconnect in one tap, or use the Quick Settings tile.</li>
 </ul>
 
-<p>SparkleDNS creates a local VPN tunnel to capture DNS traffic only. DNS requests go to your selected DoH server; everything else uses your regular connection. Switch servers while connected and the tunnel restarts automatically. No analytics or Google Play Services are included.</p>
+<p>Skysparkle DNS creates a local VPN tunnel to capture DNS traffic only. DNS requests go to your selected DoH server; everything else uses your regular connection. Switch servers while connected and the tunnel restarts automatically. No analytics or Google Play Services are included.</p>
 
-<p>Choose SparkleDNS for a lightweight Android DNS client with clear controls over encrypted DNS and domain blocking. Install SparkleDNS and take control of your DNS requests.</p>
+<p>Choose Skysparkle DNS for a lightweight Android DNS client with clear controls over encrypted DNS and domain blocking. Install Skysparkle DNS and take control of your DNS requests.</p>

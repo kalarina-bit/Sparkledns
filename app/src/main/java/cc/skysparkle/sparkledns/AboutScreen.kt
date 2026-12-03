@@ -312,6 +312,6 @@ internal fun openUrl(context: Context, url: String) {
         // Without a browser the tap used to do nothing at all
         Toast.makeText(context, R.string.no_browser, Toast.LENGTH_SHORT).show()
     } catch (e: RuntimeException) {
-        Log.w("SparkleDNS", "Cannot open $url", e)
+        Log.w("SkysparkleDNS", "Cannot open $url", e)
     }
 }

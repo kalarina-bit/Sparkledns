@@ -41,7 +41,7 @@ object AutoUpdate {
         try {
             scheduler.schedule(job)
         } catch (e: RuntimeException) {
-            Log.w("SparkleDNS", "Cannot schedule blocklist updates", e)
+            Log.w("SkysparkleDNS", "Cannot schedule blocklist updates", e)
         }
     }
 }
@@ -53,11 +53,11 @@ class BlocklistUpdateJob : JobService() {
             val retry = try {
                 !Blocklist.updateAllNow(applicationContext)
             } catch (e: Exception) {
-                Log.w("SparkleDNS", "Blocklist update failed", e)
+                Log.w("SkysparkleDNS", "Blocklist update failed", e)
                 true
             } catch (e: OutOfMemoryError) {
                 // Must not take the VPN down with it; retrying would only run out of memory again
-                Log.e("SparkleDNS", "Blocklist update ran out of memory", e)
+                Log.e("SkysparkleDNS", "Blocklist update ran out of memory", e)
                 false
             }
             jobFinished(params, retry)

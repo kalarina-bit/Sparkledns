@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">SparkleDNS</string>
+    <string name="app_name" translatable="false">Skysparkle DNS</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
     <string name="servers">DNS-over-HTTPS server</string>
@@ -19,7 +19,7 @@
     <string name="crash_title">The app crashed last time</string>
     <string name="copy">Copy</string>
     <string name="dismiss">Dismiss</string>
-    <string name="hint">Private DNS is set to %1$s in Android settings, so DNS goes there and bypasses SparkleDNS. Switch it to Automatic or Off.</string>
+    <string name="hint">Private DNS is set to %1$s in Android settings, so DNS goes there and bypasses Skysparkle DNS. Switch it to Automatic or Off.</string>
     <string name="notif_channel">VPN status</string>
     <string name="notif_title">Protected via %1$s</string>
     <string name="notif_text">DNS over HTTPS is active</string>
@@ -41,7 +41,7 @@
     <string name="mon_unblock">Unblock</string>
     <string name="mon_blocked_added">%1$s added to blocklist</string>
     <string name="mon_unblocked">%1$s removed from blocklist</string>
-    <string name="apps_hint">Apps that are switched off bypass SparkleDNS and use the regular DNS of the network.</string>
+    <string name="apps_hint">Apps that are switched off bypass Skysparkle DNS and use the regular DNS of the network.</string>
     <string name="apps_search">Search apps</string>
     <string name="apps_pending">Changes apply after reconnecting</string>
     <string name="reconnect">Reconnect</string>
@@ -77,7 +77,7 @@
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="donate">Donate</string>
     <string name="licenses_title">Open-source licenses</string>
-    <string name="licenses_hint">SparkleDNS is built with these open-source projects. Tap a project to open its page.</string>
+    <string name="licenses_hint">Skysparkle DNS is built with these open-source projects. Tap a project to open its page.</string>
     <string name="licenses_data">Blocklist data (downloaded on demand, not bundled)</string>
     <string name="license_view">View license</string>
     <string name="back">Back</string>
@@ -123,7 +123,7 @@
     <string name="my_domains_desc">Domains you blocked yourself. Subdomains are blocked too.</string>
     <string name="bl_add_list">Add new blocklist</string>
     <string name="settings_general">General</string>
-    <string name="settings_apps">Apps without SparkleDNS</string>
+    <string name="settings_apps">Apps without Skysparkle DNS</string>
     <string name="settings_apps_desc">Picked apps use the regular DNS of the network</string>
     <string name="chart_empty">No data yet. Connect, and the chart fills in hour by hour.</string>
     <string name="companies_wait">Collecting data: %1$d of %2$d requests</string>
@@ -134,11 +134,11 @@
     <string name="change_server">Change server</string>
     <string name="alert_channel">Protection alerts</string>
     <string name="alert_stopped_title">DNS protection stopped</string>
-    <string name="alert_stopped_text">The tunnel stopped working, so DNS is no longer encrypted. Open SparkleDNS to connect again.</string>
+    <string name="alert_stopped_text">The tunnel stopped working, so DNS is no longer encrypted. Open Skysparkle DNS to connect again.</string>
     <string name="alert_bad_url_title">DNS protection not started</string>
-    <string name="alert_bad_url_text">The server address is not a valid HTTPS URL. Open SparkleDNS and check the server.</string>
+    <string name="alert_bad_url_text">The server address is not a valid HTTPS URL. Open Skysparkle DNS and check the server.</string>
     <string name="alert_lockdown_title">DNS server unreachable</string>
-    <string name="alert_lockdown_text">\"Block connections without VPN\" is on, so SparkleDNS cannot reach the DNS server and lookups fail. Turn it off in Android VPN settings.</string>
+    <string name="alert_lockdown_text">\"Block connections without VPN\" is on, so Skysparkle DNS cannot reach the DNS server and lookups fail. Turn it off in Android VPN settings.</string>
     <string name="sign_in">Sign in with Skysparkle</string>
     <string name="sign_in_again">Sign in again</string>
     <string name="sign_in_working">Signing in…</string>
@@ -153,8 +153,8 @@
     <string name="sign_in_network">No connection to skysparkle.cc. Check the internet and try again.</string>
     <string name="key_needed">The SkySparkle server needs a personal access key. It is free: sign in with Skysparkle and the app gets the key by itself.</string>
     <string name="key_add">Sign in</string>
-    <string name="alert_no_key_text">The SkySparkle server needs an access key. Open SparkleDNS and sign in with Skysparkle in Settings.</string>
-    <string name="onb_welcome_title">Welcome to SparkleDNS</string>
+    <string name="alert_no_key_text">The SkySparkle server needs an access key. Open Skysparkle DNS and sign in with Skysparkle in Settings.</string>
+    <string name="onb_welcome_title">Welcome to Skysparkle DNS</string>
     <string name="onb_welcome_text">Private DNS for your whole phone, without big-tech servers.</string>
     <string name="onb_point_encrypt">Encrypts every DNS lookup with DNS-over-HTTPS</string>
     <string name="onb_point_block">Blocks ads and trackers in all apps</string>
@@ -167,7 +167,7 @@
     <string name="onb_next">Next</string>
     <string name="onb_done">Start</string>
     <string name="onb_skip">Skip, I\'ll choose another server</string>
-    <string name="support_title">Support SparkleDNS</string>
-    <string name="support_text">SparkleDNS is free, open source and has no ads. Donations pay for the Skysparkle server and keep the app going.</string>
+    <string name="support_title">Support Skysparkle DNS</string>
+    <string name="support_text">Skysparkle DNS is free, open source and has no ads. Donations pay for the Skysparkle server and keep the app going.</string>
     <string name="support_button">Donate on Ko-fi</string>
 </resources>

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SparkleDNS"
+rootProject.name = "SkysparkleDNS"
 include(":app")

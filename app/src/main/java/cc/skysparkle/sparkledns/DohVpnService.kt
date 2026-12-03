@@ -32,7 +32,7 @@ private const val TUN_ADDRESS = "10.111.222.1"
 private const val DNS_ADDRESS = "10.111.222.2"
 private const val MTU = 4096
 private const val WORKERS = 16
-private const val TAG = "SparkleDNS"
+private const val TAG = "SkysparkleDNS"
 private const val CHANNEL_ID = "vpn_status"
 private const val NOTIFICATION_ID = 1
 // Separate channel with normal importance: losing protection must not go unnoticed

@@ -41,32 +41,32 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// One dark palette for the whole app
+// One dark palette for the whole app: graphite and white, like the black and white logo
 object Palette {
-    val Bg = Color(0xFF08090B)
-    val Card = Color(0xFF17181C)
-    val CardHigh = Color(0xFF1E2026)
-    val Line = Color(0xFF24262C)
-    val Track = Color(0xFF3A3C44)
-    val Fg = Color(0xFFF2F3F5)
-    val Fg2 = Color(0xFF9A9DA6)
-    val Fg3 = Color(0xFF7E828C)
-    val Accent = Color(0xFF7FB2FF)
-    val AccentSoft = Color(0x297FB2FF)
-    val AccentInk = Color(0xFF0A0B0D)
+    val Bg = Color(0xFF0A0A0B)
+    val Card = Color(0xFF161618)
+    val CardHigh = Color(0xFF1E1E21)
+    val Line = Color(0xFF262629)
+    val Track = Color(0xFF3A3A3F)
+    val Fg = Color(0xFFEDEDF0)
+    val Fg2 = Color(0xFFA0A0A8)
+    val Fg3 = Color(0xFF7E7E87)
+    val Accent = Color(0xFFFFFFFF)
+    val AccentSoft = Color(0x1FFFFFFF)
+    val AccentInk = Color(0xFF0A0A0B)
     val Blocked = Color(0xFFFF6B7D)
-    val Nav = Color(0xEB1E2026)
-    val NavIcon = Color(0xFF8A8E98)
+    val Nav = Color(0xEB1E1E21)
+    val NavIcon = Color(0xFF8A8A92)
 }
 
 internal val AppColors = darkColorScheme(
     primary = Palette.Accent,
     onPrimary = Palette.AccentInk,
-    primaryContainer = Color(0xFF22324A),
+    primaryContainer = Color(0xFF2C2C30),
     onPrimaryContainer = Palette.Accent,
     secondary = Palette.Accent,
     onSecondary = Palette.AccentInk,
-    secondaryContainer = Color(0xFF22324A),
+    secondaryContainer = Color(0xFF2C2C30),
     onSecondaryContainer = Palette.Accent,
     background = Palette.Bg,
     onBackground = Palette.Fg,
@@ -127,7 +127,7 @@ fun AppSwitch(
 
 @Composable
 private fun appSwitchColors() = SwitchDefaults.colors(
-    checkedThumbColor = Color.White,
+    checkedThumbColor = Palette.AccentInk,
     checkedTrackColor = Palette.Accent,
     checkedBorderColor = Palette.Accent,
     uncheckedThumbColor = Palette.Fg2,

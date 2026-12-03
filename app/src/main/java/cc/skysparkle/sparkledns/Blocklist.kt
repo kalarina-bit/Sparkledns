@@ -36,7 +36,7 @@ object Blocklist {
     const val ALL_LISTS = "*"
 
     private val scope = CoroutineScope(
-        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> Log.e("SparkleDNS", "Blocklist task failed", e) }
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> Log.e("SkysparkleDNS", "Blocklist task failed", e) }
     )
     private val lock = Any()
 
@@ -184,14 +184,14 @@ object Blocklist {
                 try {
                     store.download(list.url, list)
                 } catch (e: Exception) {
-                    Log.w("SparkleDNS", "Cannot update ${list.url}", e)
+                    Log.w("SkysparkleDNS", "Cannot update ${list.url}", e)
                     ok = false
                     null
                 }
             }
             commit(store, fresh)
         } catch (e: IOException) {
-            Log.w("SparkleDNS", "Cannot save updated lists", e)
+            Log.w("SkysparkleDNS", "Cannot save updated lists", e)
             ok = false
         } finally {
             _busy.value = null
@@ -230,7 +230,7 @@ object Blocklist {
             listHashes = store.mergedHashes(_lists.value.filter { it.enabled })
         } catch (e: IOException) {
             // Out of storage: the lists in use stay active until the next change
-            Log.w("SparkleDNS", "Cannot merge blocklists", e)
+            Log.w("SkysparkleDNS", "Cannot merge blocklists", e)
         }
         _total.value = unionSize(listHashes, customHashes)
     }
