@@ -58,7 +58,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AppLogo.preload(this)
         // Opened by the browser at the end of the Skysparkle sign-in (not again after rotation)
-        if (savedInstanceState == null) handleSignIn(intent)
+        if (savedInstanceState == null) {
+            handleSignIn(intent)
+            RatePrompt.countLaunch(this)
+        }
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = AppColors) {
@@ -67,7 +70,12 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     // First launch: the guide explains the access key before the app opens
                     var onboarded by rememberSaveable { mutableStateOf(Prefs(this@MainActivity).onboardingDone) }
-                    if (onboarded) AppShell() else OnboardingScreen(onDone = { onboarded = true })
+                    if (onboarded) {
+                        AppShell()
+                        RatePromptHost()
+                    } else {
+                        OnboardingScreen(onDone = { onboarded = true })
+                    }
                 }
             }
         }

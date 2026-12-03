@@ -169,4 +169,10 @@
     <string name="support_title">Skysparkle DNS unterstützen</string>
     <string name="support_text">Skysparkle DNS ist kostenlos, quelloffen und werbefrei. Spenden finanzieren den Skysparkle-Server und halten die App am Leben.</string>
     <string name="support_button">Auf Ko-fi spenden</string>
+    <!-- Asking Google Play users for a rating -->
+    <string name="rate_title">Gefällt dir %1$s?</string>
+    <string name="rate_text">Wenn dir die App gefällt, bewerte sie bitte bei Google Play. Das dauert nur eine Minute und hilft anderen, sie zu finden.</string>
+    <string name="rate_now">Bewerten</string>
+    <string name="rate_later">Später</string>
+    <string name="rate_never">Nein danke</string>
 </resources>
