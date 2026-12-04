@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Encrypted DNS over HTTPS, tracker blocklists, live query log and per-app rules</b><br>
-  <sub>Only DNS goes through the app — the rest of your traffic stays on your normal connection. For Android and Windows.</sub>
+  <sub>Only DNS goes through the app — the rest of your traffic stays on your normal connection. For Android, Windows and Linux.</sub>
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 - **Per-app DNS** — chosen apps bypass the tunnel.
 - **Private by design** — no analytics, no ads, no Google Play Services.
 
-## Windows
+## Windows and Linux
 
 <p align="center">
   <img src="assets/screenshots/windows-1-private-dns.jpg" width="820" alt="Private DNS for your whole PC">
@@ -51,6 +51,18 @@
 Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
 
 Download `Skysparkle.exe` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest). It asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
+
+<p align="center">
+  <img src="assets/screenshots/linux-1-private-dns.jpg" width="820" alt="Private DNS on Linux too">
+</p>
+
+The Linux version is the same app for Ubuntu, Fedora, Mint, Pop!_OS and other desktops with systemd-resolved. Download `skysparkle-dns-linux-x86_64.tar.gz` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest), unpack it and install it once:
+
+```sh
+sudo ./skysparkle-dns --install
+```
+
+After that, Skysparkle DNS is in the app menu and switches DNS without asking for a password. It needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Ubuntu and Debian, `webkit2gtk4.1` on Fedora). The setting lives in `/run`, so a reboot always clears it, and if the app is closed unexpectedly, the system gets its own DNS back within seconds. `skysparkle-dns --restore` does the same by hand.
 
 ## How it works on Android
 
