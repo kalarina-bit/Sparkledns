@@ -1,0 +1,2 @@
+• Apps blockieren: deinstallierte Apps verschwinden aus der Liste, der Zähler stimmt wieder
+• Eigene Server können einen eigenen Namen bekommen

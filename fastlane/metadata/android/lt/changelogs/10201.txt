@@ -1,0 +1,2 @@
+• Programėlių blokavimas: pašalintos programėlės dingsta iš sąrašo, skaičius vėl teisingas
+• Savo serveriams galima suteikti pavadinimą

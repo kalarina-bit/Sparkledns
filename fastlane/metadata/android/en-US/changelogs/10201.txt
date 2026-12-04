@@ -1,0 +1,2 @@
+• Block apps: uninstalled apps leave the list, and the counter stays correct
+• Custom servers can have a name of your own
