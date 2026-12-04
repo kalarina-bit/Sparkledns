@@ -40,7 +40,7 @@
 ## Windows and Linux
 
 <p align="center">
-  <img src="assets/screenshots/windows-1-private-dns.jpg" width="820" alt="Private DNS for your whole PC">
+  <img src="assets/screenshots/desktop-private-dns.jpg" width="820" alt="Private DNS for your PC on Windows and Linux">
 </p>
 <p align="center">
   <img src="assets/screenshots/windows-2-see-every-request.jpg" width="270" alt="See every request">
@@ -51,10 +51,6 @@
 Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
 
 Download `Skysparkle.exe` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest). It asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
-
-<p align="center">
-  <img src="assets/screenshots/linux-1-private-dns.jpg" width="820" alt="Private DNS on Linux too">
-</p>
 
 The Linux version is the same app for Ubuntu, Fedora, Mint, Pop!_OS and other desktops with systemd-resolved. Download `skysparkle-dns-linux-x86_64.tar.gz` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest), unpack it and install it once:
 
