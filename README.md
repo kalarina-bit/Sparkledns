@@ -43,9 +43,9 @@
   <img src="assets/screenshots/desktop-private-dns.jpg" width="820" alt="Private DNS for your PC on Windows and Linux">
 </p>
 <p align="center">
-  <img src="assets/screenshots/windows-2-see-every-request.jpg" width="270" alt="See every request">
-  <img src="assets/screenshots/windows-3-block-trackers.jpg" width="270" alt="Block trackers and malware">
-  <img src="assets/screenshots/windows-4-independent-servers.jpg" width="270" alt="Independent servers only">
+  <img src="assets/screenshots/desktop-2-see-every-request.jpg" width="270" alt="See every request">
+  <img src="assets/screenshots/desktop-3-block-trackers.jpg" width="270" alt="Block trackers and malware">
+  <img src="assets/screenshots/desktop-4-independent-servers.jpg" width="270" alt="Independent servers only">
 </p>
 
 Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
