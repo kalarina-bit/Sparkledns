@@ -50,7 +50,7 @@
 
 Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
 
-Download `Skysparkle.exe` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest). It asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
+Download `Skysparkle-Setup.exe` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest) and install it, or take the portable `Skysparkle.exe` if you'd rather not install anything. The app asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
 
 The Linux version is the same app for Ubuntu, Fedora, Mint, Pop!_OS and other desktops with systemd-resolved. Download `skysparkle-dns-linux-x86_64.tar.gz` from the [latest release](https://github.com/kalarina-bit/Sparkledns/releases/latest), unpack it and install it once:
 
