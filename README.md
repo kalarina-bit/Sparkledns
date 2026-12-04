@@ -39,33 +39,12 @@
 
 ## Windows and Linux
 
+The desktop app lives in its own repository: **[kalarina-bit/skysparkle-desktop](https://github.com/kalarina-bit/skysparkle-desktop)**.
+
 <p align="center">
   <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="52" alt="Download for Windows"></a>
   <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="52" alt="Download for Linux"></a>
 </p>
-
-Source code, builds and issues for the desktop app: **[kalarina-bit/skysparkle-desktop](https://github.com/kalarina-bit/skysparkle-desktop)**.
-
-<p align="center">
-  <img src="assets/screenshots/desktop-private-dns.jpg" width="820" alt="Private DNS for your PC on Windows and Linux">
-</p>
-<p align="center">
-  <img src="assets/screenshots/desktop-2-see-every-request.jpg" width="270" alt="See every request">
-  <img src="assets/screenshots/desktop-3-block-trackers.jpg" width="270" alt="Block trackers and malware">
-  <img src="assets/screenshots/desktop-4-independent-servers.jpg" width="270" alt="Independent servers only">
-</p>
-
-Skysparkle DNS for Windows 11 encrypts every DNS request of the PC with DNS-over-HTTPS — through your Skysparkle key or another independent server — blocks ads, trackers and Windows telemetry with ready-made blocklists, and shows a live query log. Closing the window keeps protection running in the system tray.
-
-Download `Skysparkle-Setup.exe` from the [Skysparkle DNS for Windows & Linux releases](https://github.com/kalarina-bit/skysparkle-desktop/releases/latest) and install it, or take the portable `Skysparkle.exe` if you'd rather not install anything. The app asks for administrator rights, because only an administrator can change the DNS settings of Windows. If anything goes wrong, **Restore** in Settings or `Skysparkle.exe --restore` gives Windows back its previous DNS servers.
-
-The Linux version is the same app for Ubuntu, Fedora, Mint, Pop!_OS and other desktops with systemd-resolved. Download `skysparkle-dns-linux-x86_64.tar.gz` from the [same releases](https://github.com/kalarina-bit/skysparkle-desktop/releases/latest), unpack it and install it once:
-
-```sh
-sudo ./skysparkle-dns --install
-```
-
-After that, Skysparkle DNS is in the app menu and switches DNS without asking for a password. It needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Ubuntu and Debian, `webkit2gtk4.1` on Fedora). The setting lives in `/run`, so a reboot always clears it, and if the app is closed unexpectedly, the system gets its own DNS back within seconds. `skysparkle-dns --restore` does the same by hand.
 
 ## How it works on Android
 
