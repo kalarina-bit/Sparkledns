@@ -16,6 +16,7 @@ class SparkleApp : Application() {
         super.onCreate()
         if (BuildConfig.DEBUG) enableStrictMode()
         CrashLog.install(this)
+        AppFirewall.watchUninstalls(this)
         Thread({
             // Reads what the first screen needs before it asks, so its first frame does not wait on storage
             Prefs(this).providerId

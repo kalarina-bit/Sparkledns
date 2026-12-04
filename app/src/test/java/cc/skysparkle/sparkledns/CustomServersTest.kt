@@ -8,7 +8,7 @@ class CustomServersTest {
     @Test
     fun keepsServersThroughSaving() {
         val servers = listOf(
-            CustomServer("a1", "https://dns.example.org/dns-query", "1.2.3.4, 5.6.7.8", http3 = true),
+            CustomServer("a1", "https://dns.example.org/dns-query", "1.2.3.4, 5.6.7.8", http3 = true, label = "Home"),
             CustomServer("b2"),
         )
         assertEquals(servers, CustomServers.decode(CustomServers.encode(servers)))
@@ -35,5 +35,17 @@ class CustomServersTest {
         val provider = CustomServer("a", "https://dns.example.org/dns-query", "9.9.9.9").toProvider()
         assertTrue(provider.id.startsWith(CustomServers.PREFIX))
         assertEquals(listOf("9.9.9.9"), provider.bootstrap)
+    }
+
+    @Test
+    fun aNameReplacesTheHost() {
+        assertEquals("Home DNS", CustomServer("a", "https://dns.example.org/dns-query", label = " Home DNS ").name)
+        assertEquals("dns.example.org", CustomServer("a", "https://dns.example.org/dns-query", label = "  ").name)
+        assertEquals("Home DNS", CustomServer("a", "https://dns.example.org/dns-query", label = "Home DNS").toProvider().name)
+    }
+
+    @Test
+    fun readsServersSavedWithoutAName() {
+        assertEquals(listOf(CustomServer("a1", "https://x.org/", "", true)), CustomServers.decode("a1\thttps://x.org/\t\t1"))
     }
 }

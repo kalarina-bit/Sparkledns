@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -279,6 +280,16 @@ private fun CustomServerEditor(server: CustomServer, onChange: (CustomServer) ->
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        OutlinedTextField(
+            value = server.label,
+            onValueChange = { onChange(server.copy(label = it)) },
+            label = { Text(stringResource(R.string.custom_name)) },
+            placeholder = { Text(server.url.trim().toHttpUrlOrNull()?.host ?: stringResource(R.string.custom), color = Palette.Fg3) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
         OutlinedTextField(
             value = server.url,
             onValueChange = { onChange(server.copy(url = it)) },

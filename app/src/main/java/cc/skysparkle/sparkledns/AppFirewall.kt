@@ -1,6 +1,9 @@
 package cc.skysparkle.sparkledns
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -57,15 +60,44 @@ object AppFirewall {
         apply(context, next)
     }
 
+    // An app that was uninstalled leaves the rules, so the counter and the list stay true
+    // (and a later app that happens to get the same uid is not blocked by mistake).
+    fun forget(context: Context, packageName: String) {
+        val r = _rules.value
+        if (packageName in r.wifi || packageName in r.mobile) set(context, packageName, wifi = false, mobile = false)
+    }
+
     private fun apply(context: Context, rules: Rules) {
-        _rules.value = rules
         val pm = context.packageManager
-        // Apps uninstalled since they were picked have no uid and are skipped
-        fun uids(packages: Set<String>) = packages.mapNotNull { pkg ->
+        val uid = (rules.wifi + rules.mobile).associateWith { pkg ->
             runCatching { pm.getApplicationInfo(pkg, 0).uid }.getOrNull()
-        }.toSet()
-        wifiUids = uids(rules.wifi)
-        mobileUids = uids(rules.mobile)
+        }
+        // Apps uninstalled while Skysparkle was not running are dropped here
+        val kept = Rules(rules.wifi.filterTo(HashSet()) { uid[it] != null }, rules.mobile.filterTo(HashSet()) { uid[it] != null })
+        if (kept.count != rules.count) Prefs(context).apply {
+            firewallWifi = kept.wifi
+            firewallMobile = kept.mobile
+        }
+        _rules.value = kept
+        wifiUids = kept.wifi.mapNotNullTo(HashSet()) { uid[it] }
+        mobileUids = kept.mobile.mapNotNullTo(HashSet()) { uid[it] }
+    }
+
+    // Listens for uninstalls while the app or its tunnel runs
+    fun watchUninstalls(context: Context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return // an update, not an uninstall
+                val pkg = intent.data?.schemeSpecificPart ?: return
+                forget(c.applicationContext, pkg)
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_PACKAGE_REMOVED).apply { addDataScheme("package") }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
     }
 
     val active: Boolean get() = supported && (wifiUids.isNotEmpty() || mobileUids.isNotEmpty())

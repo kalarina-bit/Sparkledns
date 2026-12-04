@@ -5,6 +5,7 @@
     <string name="disconnect">Disconnect</string>
     <string name="servers">DNS-over-HTTPS server</string>
     <string name="custom">Custom server</string>
+    <string name="custom_name">Name (optional)</string>
     <string name="custom_url">DoH URL</string>
     <string name="custom_bootstrap">Bootstrap IP (optional, comma-separated)</string>
     <string name="invalid_url">URL must start with https://</string>
