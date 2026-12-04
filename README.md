@@ -39,6 +39,11 @@
 
 ## Windows and Linux
 
+<p align="center">
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="52" alt="Download for Windows"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="52" alt="Download for Linux"></a>
+</p>
+
 Source code, builds and issues for the desktop app: **[kalarina-bit/skysparkle-desktop](https://github.com/kalarina-bit/skysparkle-desktop)**.
 
 <p align="center">
