@@ -1,0 +1,1 @@
+• Ištaisyta: blokavimo sąrašai galėjo neatsinaujinti automatiškai, kai sistema atidėdavo foninius darbus (#14)

@@ -1,0 +1,1 @@
+• Behoben: automatische Blocklisten-Updates konnten ausbleiben, wenn das System Hintergrundarbeit zurückhielt (#14)

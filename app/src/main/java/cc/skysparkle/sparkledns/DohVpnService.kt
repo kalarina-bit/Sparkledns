@@ -44,6 +44,9 @@ private const val READER_JOIN_MS = 1000L
 
 // Android's resolver retries after 5 s, so an older lookup no longer has anyone waiting for it
 private const val QUEUE_TIMEOUT_MS = 5000L
+// Overdue blocklists: first look shortly after connecting, then every few hours
+private const val FIRST_UPDATE_CHECK_MS = 60_000L
+private const val UPDATE_CHECK_MS = 3 * 60 * 60 * 1000L
 
 // Closing TLS connections writes to the network, so sessions release their DoH client here
 // rather than on the main thread, where the service stops them
@@ -67,6 +70,16 @@ class DohVpnService : VpnService() {
 
     private var session: Session? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    // While protection is on the process lives for days: overdue blocklists are caught here even
+    // when the system keeps holding back the update job
+    private val updateCheck = object : Runnable {
+        override fun run() {
+            val app = applicationContext
+            Thread({ runCatching { AutoUpdate.runIfDue(app) } }, "blocklist-due").start()
+            mainHandler.postDelayed(this, UPDATE_CHECK_MS)
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -157,6 +170,8 @@ class DohVpnService : VpnService() {
 
         _active.value = provider
         _activeExcluded.value = excluded
+        mainHandler.removeCallbacks(updateCheck)
+        mainHandler.postDelayed(updateCheck, FIRST_UPDATE_CHECK_MS)
         showNotification(provider)
         DnsTileService.refresh(this)
         getSystemService(NotificationManager::class.java)?.cancel(ALERT_NOTIFICATION_ID)
@@ -170,6 +185,7 @@ class DohVpnService : VpnService() {
     }
 
     private fun stopSession() {
+        mainHandler.removeCallbacks(updateCheck)
         runCatching { session?.stop() }
         AppFirewall.stopWatching(this)
         session = null

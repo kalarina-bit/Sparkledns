@@ -1,0 +1,1 @@
+• Fixed: automatic blocklist updates could stop when the system held back background work (#14)

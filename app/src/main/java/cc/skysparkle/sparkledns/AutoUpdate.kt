@@ -6,6 +6,8 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.net.ConnectivityManager
+import android.os.BatteryManager
 import android.util.Log
 import java.util.concurrent.TimeUnit
 
@@ -43,6 +45,29 @@ object AutoUpdate {
         } catch (e: RuntimeException) {
             Log.w("SkysparkleDNS", "Cannot schedule blocklist updates", e)
         }
+    }
+
+    // Battery savers (OnePlus, Xiaomi and others, also on Android 16) can hold the job back for
+    // days. Whenever the app runs anyway, at start and every few hours while protection is on,
+    // overdue lists are updated right away, under the same conditions as the job.
+    // Call off the main thread: the first call reads the saved lists.
+    fun runIfDue(context: Context) {
+        val prefs = Prefs(context)
+        val interval = prefs.updateInterval
+        if (interval == UpdateInterval.OFF) return
+        Blocklist.ensureLoaded(context)
+        val lists = Blocklist.lists.value.filter { it.enabled }
+        if (lists.isEmpty()) return
+        val oldest = lists.minOf { it.updated }
+        if (System.currentTimeMillis() - oldest < TimeUnit.DAYS.toMillis(interval.days)) return
+        // The app is outside its own tunnel, so this is the real network
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
+        if (cm.activeNetwork == null) return
+        if (prefs.updateWifiOnly && cm.isActiveNetworkMetered) return
+        val battery = context.getSystemService(BatteryManager::class.java)
+        if (battery != null && !battery.isCharging && battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 0..15) return
+        Log.i("SkysparkleDNS", "Blocklists are overdue, updating")
+        Blocklist.updateAll(context)
     }
 }
 

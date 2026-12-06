@@ -30,6 +30,7 @@ class SparkleApp : Application() {
             // Lists can hold millions of entries; loading them should not take CPU from the first frames
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             runCatching { Blocklist.ensureLoaded(this) }
+            runCatching { AutoUpdate.runIfDue(this) }
         }, "startup-load").start()
     }
 
