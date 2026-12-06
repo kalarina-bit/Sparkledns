@@ -24,7 +24,6 @@
     <string name="hint">„Privates DNS“ ist in den Android-Einstellungen auf %1$s gesetzt. DNS geht deshalb dorthin und umgeht Skysparkle DNS. Stelle es auf „Automatisch“ oder „Aus“.</string>
     <string name="notif_channel">VPN-Status</string>
     <string name="notif_title">Geschützt über %1$s</string>
-    <string name="notif_text">DNS über HTTPS ist aktiv</string>
     <string name="tab_home">Start</string>
     <string name="tab_blocklist">Sperrliste</string>
     <string name="tab_about">Info</string>
@@ -194,4 +193,20 @@
     <string name="fw_bypass">Umgeht Skysparkle DNS, hier nicht blockierbar</string>
     <string name="fw_block_wifi">Im WLAN blockieren</string>
     <string name="fw_block_mobile">In mobilen Daten blockieren</string>
+    <string name="settings_behavior">Verhalten</string>
+    <string name="use_root">Root verwenden</string>
+    <string name="use_root_desc">Apps mit iptables blockieren, auch wenn der Schutz aus ist</string>
+    <string name="use_shizuku">Shizuku verwenden</string>
+    <string name="use_shizuku_desc">Apps mit der Android-eigenen Firewall blockieren, ohne Root</string>
+    <string name="shizuku_not_running">Shizuku läuft nicht</string>
+    <string name="use_vpn">VPN verwenden</string>
+    <string name="use_vpn_desc">Blockierte Apps erhalten keine Adressen von Skysparkle DNS</string>
+    <string name="start_on_boot">Beim Start aktivieren</string>
+    <string name="start_on_boot_desc">Schutz einschalten, wenn das Gerät startet</string>
+    <string name="root_denied">Root-Zugriff wurde nicht gewährt</string>
+    <string name="shizuku_denied">Shizuku hat die Berechtigung nicht erteilt</string>
+    <string name="fw_apply_failed">Apps konnten nicht blockiert werden: %1$s</string>
+    <string name="fw_hint_root">Apps werden mit Root (iptables) blockiert, auch wenn der Schutz aus ist. Die Methode lässt sich in den Einstellungen ändern.</string>
+    <string name="fw_hint_shizuku">Apps werden über Shizuku von der Android-Firewall blockiert, auch wenn der Schutz aus ist. Nach einem Neustart muss Shizuku wieder laufen.</string>
+    <string name="boot_needs_vpn">Schalte den Schutz einmal in der App ein, damit Android den Start beim Hochfahren erlaubt</string>
 </resources>

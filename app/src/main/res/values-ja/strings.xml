@@ -24,7 +24,6 @@
     <string name="hint">Android の設定で「プライベート DNS」が %1$s に設定されているため、DNS はそちらへ送られ Skysparkle DNS を経由しません。「自動」または「OFF」に切り替えてください。</string>
     <string name="notif_channel">VPN の状態</string>
     <string name="notif_title">%1$s 経由で保護中</string>
-    <string name="notif_text">DNS over HTTPS が有効です</string>
     <string name="tab_home">ホーム</string>
     <string name="tab_blocklist">ブロックリスト</string>
     <string name="tab_about">情報</string>
@@ -194,4 +193,20 @@
     <string name="fw_bypass">Skysparkle DNS を通らないため、ここではブロックできません</string>
     <string name="fw_block_wifi">Wi-Fi でブロック</string>
     <string name="fw_block_mobile">モバイルデータでブロック</string>
+    <string name="settings_behavior">動作</string>
+    <string name="use_root">root を使用</string>
+    <string name="use_root_desc">保護がオフでも iptables でアプリをブロック</string>
+    <string name="use_shizuku">Shizuku を使用</string>
+    <string name="use_shizuku_desc">Android 標準のファイアウォールでアプリをブロック（root 不要）</string>
+    <string name="shizuku_not_running">Shizuku が起動していません</string>
+    <string name="use_vpn">VPN を使用</string>
+    <string name="use_vpn_desc">ブロックしたアプリは Skysparkle DNS からアドレスを受け取れません</string>
+    <string name="start_on_boot">起動時に開始</string>
+    <string name="start_on_boot_desc">端末の起動時に保護をオンにする</string>
+    <string name="root_denied">root アクセスが許可されませんでした</string>
+    <string name="shizuku_denied">Shizuku の権限が許可されませんでした</string>
+    <string name="fw_apply_failed">アプリをブロックできませんでした: %1$s</string>
+    <string name="fw_hint_root">保護がオフでも、root（iptables）でアプリをブロックします。方法は設定で変更できます。</string>
+    <string name="fw_hint_shizuku">保護がオフでも、Shizuku を通じて Android のファイアウォールでアプリをブロックします。再起動後は Shizuku を再び起動する必要があります。</string>
+    <string name="boot_needs_vpn">起動時に開始できるよう、アプリで一度保護をオンにしてください</string>
 </resources>

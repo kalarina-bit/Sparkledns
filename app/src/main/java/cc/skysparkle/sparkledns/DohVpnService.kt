@@ -233,8 +233,9 @@ class DohVpnService : VpnService() {
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            // One line: the server is all there is to know, Disconnect is under the expand arrow
             .setContentTitle(getString(R.string.notif_title, provider.displayName(this)))
-            .setContentText(getString(R.string.notif_text))
+            .setOnlyAlertOnce(true)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setShowWhen(false)

@@ -36,6 +36,30 @@ class Prefs(context: Context) {
         get() = sp.getStringSet(KEY_FW_MOBILE, null)?.toSet() ?: emptySet()
         set(value) = sp.edit().putStringSet(KEY_FW_MOBILE, value).apply()
 
+    // How blocked apps are cut off: DNS answers in the tunnel, iptables with root, or Android's
+    // own firewall chain through Shizuku
+    var firewallMethod: FirewallMethod
+        get() = FirewallMethod.entries.firstOrNull { it.name == sp.getString(KEY_FW_METHOD, null) } ?: FirewallMethod.VPN
+        set(value) = sp.edit().putString(KEY_FW_METHOD, value.name).apply()
+
+    // What the root and Shizuku firewalls changed on the system, so it can be undone
+    var rootRulesApplied: Boolean
+        get() = sp.getBoolean(KEY_ROOT_APPLIED, false)
+        set(value) = sp.edit().putBoolean(KEY_ROOT_APPLIED, value).apply()
+
+    var shizukuBlocked: Set<String>
+        get() = sp.getStringSet(KEY_SHIZUKU_BLOCKED, null)?.toSet() ?: emptySet()
+        set(value) = sp.edit().putStringSet(KEY_SHIZUKU_BLOCKED, value).apply()
+
+    // Boot the system rules were last applied in; Android forgets them on restart
+    var firewallBoot: Int
+        get() = sp.getInt(KEY_FW_BOOT, -1)
+        set(value) = sp.edit().putInt(KEY_FW_BOOT, value).apply()
+
+    var startOnBoot: Boolean
+        get() = sp.getBoolean(KEY_START_ON_BOOT, false)
+        set(value) = sp.edit().putBoolean(KEY_START_ON_BOOT, value).apply()
+
     var updateInterval: UpdateInterval
         get() = UpdateInterval.entries.getOrNull(sp.getInt(KEY_UPDATE_INTERVAL, UpdateInterval.DAILY.ordinal))
             ?: UpdateInterval.DAILY
@@ -83,5 +107,10 @@ class Prefs(context: Context) {
         const val KEY_PRIVATE_DNS = "dismissed_private_dns"
         const val KEY_UPDATE_INTERVAL = "update_interval"
         const val KEY_UPDATE_WIFI_ONLY = "update_wifi_only"
+        const val KEY_FW_METHOD = "firewall_method"
+        const val KEY_ROOT_APPLIED = "firewall_root_applied"
+        const val KEY_SHIZUKU_BLOCKED = "firewall_shizuku_blocked"
+        const val KEY_FW_BOOT = "firewall_boot"
+        const val KEY_START_ON_BOOT = "start_on_boot"
     }
 }

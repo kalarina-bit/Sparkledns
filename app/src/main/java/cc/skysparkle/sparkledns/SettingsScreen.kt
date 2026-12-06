@@ -269,6 +269,124 @@ fun SettingsScreen(
                 onClick = onOpenAbout,
             )
         }
+
+        SectionLabel(stringResource(R.string.settings_behavior), Modifier.padding(top = 8.dp))
+        BehaviorCard()
+    }
+}
+
+// How "Block apps" is enforced, and whether protection starts with the device
+@Composable
+private fun BehaviorCard() {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    val scope = rememberCoroutineScope()
+    var method by remember { mutableStateOf(prefs.firewallMethod) }
+    var startOnBoot by remember { mutableStateOf(prefs.startOnBoot) }
+    var working by remember { mutableStateOf(false) }
+    val shizuku by ShizukuShell.status.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { ShizukuShell.refresh() }
+
+    // Root asks its su prompt first. A method whose rules cannot be applied is undone at once,
+    // so the apps are never left without the blocking the user chose.
+    fun switchTo(next: FirewallMethod) {
+        working = true
+        scope.launch {
+            val error = withContext(Dispatchers.IO) {
+                if (next == FirewallMethod.ROOT && !RootShell.available()) return@withContext context.getString(R.string.root_denied)
+                prefs.firewallMethod = next
+                val failed = FirewallBackend.apply(context) ?: return@withContext null
+                prefs.firewallMethod = FirewallMethod.VPN
+                FirewallBackend.apply(context)
+                context.getString(R.string.fw_apply_failed, failed)
+            }
+            method = prefs.firewallMethod
+            working = false
+            error?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().appCard()) {
+        SwitchRow(
+            icon = R.drawable.ic_root,
+            title = stringResource(R.string.use_root),
+            subtitle = stringResource(R.string.use_root_desc),
+            checked = method == FirewallMethod.ROOT,
+            enabled = !working,
+        ) { on -> switchTo(if (on) FirewallMethod.ROOT else FirewallMethod.VPN) }
+        ListDivider()
+        val shizukuSelected = method == FirewallMethod.SHIZUKU
+        SwitchRow(
+            icon = R.drawable.ic_shizuku,
+            title = stringResource(R.string.use_shizuku),
+            subtitle = stringResource(
+                if (shizuku == ShizukuShell.Status.NOT_RUNNING) R.string.shizuku_not_running else R.string.use_shizuku_desc,
+            ),
+            checked = shizukuSelected,
+            // A stopped Shizuku can still be switched off
+            enabled = !working && (shizuku != ShizukuShell.Status.NOT_RUNNING || shizukuSelected),
+        ) { on ->
+            if (!on) {
+                switchTo(FirewallMethod.VPN)
+            } else {
+                ShizukuShell.requestPermission { granted ->
+                    if (granted) switchTo(FirewallMethod.SHIZUKU)
+                    else Toast.makeText(context, R.string.shizuku_denied, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        ListDivider()
+        SwitchRow(
+            icon = R.drawable.ic_vpn,
+            title = stringResource(R.string.use_vpn),
+            subtitle = stringResource(R.string.use_vpn_desc),
+            checked = method == FirewallMethod.VPN,
+            // The tunnel is the fallback: it cannot be switched off, only replaced by another method
+            enabled = !working,
+        ) { on -> if (on) switchTo(FirewallMethod.VPN) }
+        ListDivider()
+        SwitchRow(
+            icon = R.drawable.ic_boot,
+            title = stringResource(R.string.start_on_boot),
+            subtitle = stringResource(R.string.start_on_boot_desc),
+            checked = startOnBoot,
+        ) { on ->
+            startOnBoot = on
+            prefs.startOnBoot = on
+            // Android asks for the VPN permission only in the app, never at boot
+            if (on && android.net.VpnService.prepare(context) != null) {
+                Toast.makeText(context, R.string.boot_needs_vpn, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    @DrawableRes icon: Int,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
+) {
+    val alpha = if (enabled) 1f else 0.5f
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 64.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = Palette.Accent.copy(alpha = alpha), modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Palette.Fg.copy(alpha = alpha), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = Palette.Fg3.copy(alpha = alpha), fontSize = 12.sp, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        AppSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

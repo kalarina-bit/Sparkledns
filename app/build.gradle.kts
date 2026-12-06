@@ -14,8 +14,8 @@ android {
         targetSdk = 36
         // Single source of truth: the About screen reads these through BuildConfig.
         // Kept as plain literals so F-Droid can detect new versions. Code = major * 10000 + minor * 100 + patch.
-        versionCode = 10300
-        versionName = "1.3.0"
+        versionCode = 10400
+        versionName = "1.4.0"
     }
 
     buildTypes {
@@ -42,6 +42,8 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // Interface of the shell that Shizuku runs for the firewall
+        aidl = true
     }
 
     // F-Droid rejects the Google-encrypted dependency metadata block in the APK signature
@@ -80,6 +82,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
+    // Shizuku (Apache-2.0): shell rights for the firewall without root
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     // Debug builds only, never part of a release
     debugImplementation(libs.leakcanary.android)

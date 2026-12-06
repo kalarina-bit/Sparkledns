@@ -25,7 +25,6 @@
     <string name="hint">Private DNS is set to %1$s in Android settings, so DNS goes there and bypasses Skysparkle DNS. Switch it to Automatic or Off.</string>
     <string name="notif_channel">VPN status</string>
     <string name="notif_title">Protected via %1$s</string>
-    <string name="notif_text">DNS over HTTPS is active</string>
     <string name="tab_home">Home</string>
     <string name="tab_blocklist">Blocklist</string>
     <string name="tab_about">About</string>
@@ -195,4 +194,20 @@
     <string name="fw_bypass">Bypasses Skysparkle DNS, cannot be blocked here</string>
     <string name="fw_block_wifi">Block on Wi-Fi</string>
     <string name="fw_block_mobile">Block on mobile data</string>
+    <string name="settings_behavior">Behavior</string>
+    <string name="use_root">Use root</string>
+    <string name="use_root_desc">Block apps with iptables, also while protection is off</string>
+    <string name="use_shizuku">Use Shizuku</string>
+    <string name="use_shizuku_desc">Block apps with Android’s own firewall, no root needed</string>
+    <string name="shizuku_not_running">Shizuku is not running</string>
+    <string name="use_vpn">Use VPN</string>
+    <string name="use_vpn_desc">Blocked apps get no addresses from Skysparkle DNS</string>
+    <string name="start_on_boot">Start on boot</string>
+    <string name="start_on_boot_desc">Turn protection on when the device starts</string>
+    <string name="root_denied">Root access was not granted</string>
+    <string name="shizuku_denied">Shizuku did not give permission</string>
+    <string name="fw_apply_failed">Could not block the apps: %1$s</string>
+    <string name="fw_hint_root">Apps are blocked with root (iptables), even while protection is off. Switch the method in Settings.</string>
+    <string name="fw_hint_shizuku">Apps are blocked by Android’s firewall through Shizuku, even while protection is off. After a restart, Shizuku has to be running again.</string>
+    <string name="boot_needs_vpn">Turn protection on once in the app, so Android allows it to start on boot</string>
 </resources>

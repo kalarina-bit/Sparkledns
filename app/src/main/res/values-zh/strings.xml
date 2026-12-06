@@ -24,7 +24,6 @@
     <string name="hint">Android 设置中的“私人 DNS”被设为 %1$s，因此 DNS 会发往那里并绕过 Skysparkle DNS。请将其切换为“自动”或“关闭”。</string>
     <string name="notif_channel">VPN 状态</string>
     <string name="notif_title">已通过 %1$s 保护</string>
-    <string name="notif_text">DNS over HTTPS 已启用</string>
     <string name="tab_home">首页</string>
     <string name="tab_blocklist">屏蔽列表</string>
     <string name="tab_about">关于</string>
@@ -194,4 +193,20 @@
     <string name="fw_bypass">不经过 Skysparkle DNS，无法在此拦截</string>
     <string name="fw_block_wifi">在 Wi-Fi 下拦截</string>
     <string name="fw_block_mobile">在移动数据下拦截</string>
+    <string name="settings_behavior">行为</string>
+    <string name="use_root">使用 root</string>
+    <string name="use_root_desc">即使保护已关闭，也通过 iptables 拦截应用</string>
+    <string name="use_shizuku">使用 Shizuku</string>
+    <string name="use_shizuku_desc">使用 Android 自带的防火墙拦截应用，无需 root</string>
+    <string name="shizuku_not_running">Shizuku 未运行</string>
+    <string name="use_vpn">使用 VPN</string>
+    <string name="use_vpn_desc">被拦截的应用无法从 Skysparkle DNS 获取地址</string>
+    <string name="start_on_boot">开机启动</string>
+    <string name="start_on_boot_desc">设备启动时开启保护</string>
+    <string name="root_denied">未获得 root 权限</string>
+    <string name="shizuku_denied">Shizuku 未授予权限</string>
+    <string name="fw_apply_failed">无法拦截应用：%1$s</string>
+    <string name="fw_hint_root">即使保护已关闭，也会通过 root（iptables）拦截应用。可在设置中更改方式。</string>
+    <string name="fw_hint_shizuku">即使保护已关闭，也会通过 Shizuku 由 Android 防火墙拦截应用。重启后需要重新运行 Shizuku。</string>
+    <string name="boot_needs_vpn">请先在应用中开启一次保护，Android 才允许开机启动</string>
 </resources>

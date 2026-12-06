@@ -17,6 +17,9 @@ class SparkleApp : Application() {
         if (BuildConfig.DEBUG) enableStrictMode()
         CrashLog.install(this)
         AppFirewall.watchUninstalls(this)
+        // Shizuku hands its binder over whenever it starts, also after a restart of the device
+        ShizukuShell.init { FirewallBackend.applyIfRestarted(this) }
+        FirewallBackend.watchNetwork(this)
         Thread({
             // Reads what the first screen needs before it asks, so its first frame does not wait on storage
             Prefs(this).providerId

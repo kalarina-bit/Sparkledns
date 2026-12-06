@@ -24,7 +24,6 @@
     <string name="hint">В настройках Android «Частный DNS» задан как %1$s, поэтому DNS идёт туда, мимо Skysparkle DNS. Переключите его на «Автоматически» или «Отключено».</string>
     <string name="notif_channel">Статус VPN</string>
     <string name="notif_title">Защищено через %1$s</string>
-    <string name="notif_text">DNS через HTTPS активен</string>
     <string name="tab_home">Главная</string>
     <string name="tab_blocklist">Блоклист</string>
     <string name="tab_about">О программе</string>
@@ -194,4 +193,20 @@
     <string name="fw_bypass">Идёт мимо Skysparkle DNS, здесь не блокируется</string>
     <string name="fw_block_wifi">Блокировать по Wi-Fi</string>
     <string name="fw_block_mobile">Блокировать в мобильной сети</string>
+    <string name="settings_behavior">Поведение</string>
+    <string name="use_root">Использовать root</string>
+    <string name="use_root_desc">Блокировать приложения через iptables, даже когда защита выключена</string>
+    <string name="use_shizuku">Использовать Shizuku</string>
+    <string name="use_shizuku_desc">Блокировать приложения встроенным брандмауэром Android, без root</string>
+    <string name="shizuku_not_running">Shizuku не запущен</string>
+    <string name="use_vpn">Использовать VPN</string>
+    <string name="use_vpn_desc">Заблокированные приложения не получают адреса от Skysparkle DNS</string>
+    <string name="start_on_boot">Запуск при загрузке</string>
+    <string name="start_on_boot_desc">Включать защиту при включении устройства</string>
+    <string name="root_denied">Root-доступ не предоставлен</string>
+    <string name="shizuku_denied">Shizuku не дал разрешение</string>
+    <string name="fw_apply_failed">Не удалось заблокировать приложения: %1$s</string>
+    <string name="fw_hint_root">Приложения блокируются через root (iptables), даже когда защита выключена. Способ меняется в настройках.</string>
+    <string name="fw_hint_shizuku">Приложения блокируются брандмауэром Android через Shizuku, даже когда защита выключена. После перезагрузки Shizuku должен снова быть запущен.</string>
+    <string name="boot_needs_vpn">Включите защиту один раз в приложении, чтобы Android разрешил запуск при загрузке</string>
 </resources>

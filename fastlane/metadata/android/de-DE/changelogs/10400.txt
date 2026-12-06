@@ -1,0 +1,3 @@
+• Apps mit Root (iptables) oder Shizuku blockieren, auch wenn der Schutz aus ist
+• Beim Start aktivieren: der Schutz geht mit dem Gerät an
+• Kürzere Benachrichtigung

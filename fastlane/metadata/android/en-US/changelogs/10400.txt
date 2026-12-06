@@ -1,0 +1,3 @@
+• Block apps with root (iptables) or Shizuku, also while protection is off
+• Start on boot: protection turns on when the device starts
+• Shorter notification

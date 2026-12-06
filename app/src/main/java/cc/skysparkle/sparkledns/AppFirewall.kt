@@ -32,6 +32,9 @@ object AppFirewall {
         val count get() = (wifi + mobile).size
     }
 
+    // With root or Shizuku the system enforces the rules (FirewallBackend), not the tunnel
+    @Volatile var method: FirewallMethod = FirewallMethod.VPN
+
     // Uids of the blocked apps, read by the tunnel for every lookup
     @Volatile private var wifiUids: Set<Int> = emptySet()
     @Volatile private var mobileUids: Set<Int> = emptySet()
@@ -44,6 +47,7 @@ object AppFirewall {
 
     fun load(context: Context) {
         val prefs = Prefs(context)
+        method = prefs.firewallMethod
         apply(context, Rules(prefs.firewallWifi, prefs.firewallMobile))
     }
 
@@ -58,6 +62,7 @@ object AppFirewall {
             firewallMobile = next.mobile
         }
         apply(context, next)
+        if (method != FirewallMethod.VPN) FirewallBackend.requestApply(context)
     }
 
     // An app that was uninstalled leaves the rules, so the counter and the list stay true
@@ -101,7 +106,7 @@ object AppFirewall {
         }
     }
 
-    val active: Boolean get() = supported && (wifiUids.isNotEmpty() || mobileUids.isNotEmpty())
+    val active: Boolean get() = supported && method == FirewallMethod.VPN && (wifiUids.isNotEmpty() || mobileUids.isNotEmpty())
 
     // Uid of the app that sent this query, or -1 when Android does not say
     fun ownerOf(cm: ConnectivityManager, query: UdpPacket): Int {

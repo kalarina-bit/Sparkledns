@@ -1,0 +1,3 @@
+• Programėlių blokavimas per root (iptables) arba Shizuku, net kai apsauga išjungta
+• Paleidimas įjungus įrenginį: apsauga įsijungia kartu su įrenginiu
+• Trumpesnis pranešimas

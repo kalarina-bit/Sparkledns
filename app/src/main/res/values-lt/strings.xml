@@ -24,7 +24,6 @@
     <string name="hint">Android nustatymuose „Privatus DNS“ nustatytas į %1$s, todėl DNS siunčiamas ten ir apeina Skysparkle DNS. Perjunkite į „Automatinis“ arba „Išjungta“.</string>
     <string name="notif_channel">VPN būsena</string>
     <string name="notif_title">Apsaugota per %1$s</string>
-    <string name="notif_text">DNS per HTTPS įjungtas</string>
     <string name="tab_home">Pradžia</string>
     <string name="tab_blocklist">Blokavimo sąrašas</string>
     <string name="tab_about">Apie</string>
@@ -194,4 +193,20 @@
     <string name="fw_bypass">Apeina Skysparkle DNS, čia neužblokuojama</string>
     <string name="fw_block_wifi">Blokuoti per Wi-Fi</string>
     <string name="fw_block_mobile">Blokuoti mobiliajame tinkle</string>
+    <string name="settings_behavior">Elgsena</string>
+    <string name="use_root">Naudoti root</string>
+    <string name="use_root_desc">Blokuoti programėles per iptables, net kai apsauga išjungta</string>
+    <string name="use_shizuku">Naudoti Shizuku</string>
+    <string name="use_shizuku_desc">Blokuoti programėles integruota Android užkarda, be root</string>
+    <string name="shizuku_not_running">Shizuku neveikia</string>
+    <string name="use_vpn">Naudoti VPN</string>
+    <string name="use_vpn_desc">Užblokuotos programėlės negauna adresų iš Skysparkle DNS</string>
+    <string name="start_on_boot">Paleisti įjungus įrenginį</string>
+    <string name="start_on_boot_desc">Įjungti apsaugą, kai įrenginys paleidžiamas</string>
+    <string name="root_denied">Root prieiga nesuteikta</string>
+    <string name="shizuku_denied">Shizuku nesuteikė leidimo</string>
+    <string name="fw_apply_failed">Nepavyko užblokuoti programėlių: %1$s</string>
+    <string name="fw_hint_root">Programėlės blokuojamos per root (iptables), net kai apsauga išjungta. Būdą galima pakeisti nustatymuose.</string>
+    <string name="fw_hint_shizuku">Programėles per Shizuku blokuoja Android užkarda, net kai apsauga išjungta. Po perkrovimo Shizuku turi vėl veikti.</string>
+    <string name="boot_needs_vpn">Vieną kartą įjunkite apsaugą programėlėje, kad Android leistų ją paleisti įjungus įrenginį</string>
 </resources>

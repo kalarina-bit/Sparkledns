@@ -403,7 +403,10 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
     val activeExcluded by DohVpnService.activeExcluded.collectAsStateWithLifecycle()
     // Apps that bypass the tunnel never ask it for addresses, so they cannot be blocked here
     val savedExcluded = remember { prefs.excludedApps }
-    val bypassing = if (active != null) activeExcluded else savedExcluded
+    // With root or Shizuku the system blocks the apps, with or without the tunnel
+    val method = remember { prefs.firewallMethod }
+    val bypassing = if (method != FirewallMethod.VPN) emptySet() else if (active != null) activeExcluded else savedExcluded
+    val supported = AppFirewall.supported || method != FirewallMethod.VPN
 
     var apps by remember { mutableStateOf(lastAppList) }
     var search by rememberSaveable { mutableStateOf("") }
@@ -428,8 +431,13 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!AppFirewall.supported) {
+                if (!supported) {
                     HintCard(stringResource(R.string.fw_needs_q), icon = R.drawable.ic_alert, tint = Palette.Blocked)
+                } else if (method != FirewallMethod.VPN) {
+                    HintCard(
+                        stringResource(if (method == FirewallMethod.ROOT) R.string.fw_hint_root else R.string.fw_hint_shizuku),
+                        icon = if (method == FirewallMethod.ROOT) R.drawable.ic_root else R.drawable.ic_shizuku,
+                    )
                 } else {
                     AnimatedVisibility(visible = showHint, enter = Motion.expandIn, exit = Motion.collapseOut) {
                         HintCard(
@@ -490,7 +498,7 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
                 wifiBlocked = app.packageName in rules.wifi,
                 mobileBlocked = app.packageName in rules.mobile,
                 bypasses = app.packageName in bypassing,
-                enabled = AppFirewall.supported,
+                enabled = supported,
                 first = index == 0,
                 last = index == shown.lastIndex,
             ) { wifi, mobile -> AppFirewall.set(context, app.packageName, wifi, mobile) }
