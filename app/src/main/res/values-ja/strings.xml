@@ -209,4 +209,9 @@
     <string name="fw_hint_root">保護がオフでも、root（iptables）でアプリをブロックします。方法は設定で変更できます。</string>
     <string name="fw_hint_shizuku">保護がオフでも、Shizuku を通じて Android のファイアウォールでアプリをブロックします。再起動後は Shizuku を再び起動する必要があります。</string>
     <string name="boot_needs_vpn">起動時に開始できるよう、アプリで一度保護をオンにしてください</string>
+    <string name="battery_title">バッテリーの制限なし</string>
+    <string name="battery_on">バックグラウンド更新と保護が保留されません</string>
+    <string name="battery_off">Android がブロックリストの更新を保留したり、保護を停止したりすることがあります。タップして許可</string>
+    <string name="battery_hint_details">「バッテリー」を開き「制限なし」を選択してください。OnePlus では「バックグラウンド アクティビティを許可」もオンにしてください</string>
+    <string name="battery_hint_list">「すべてのアプリ」を選び、Skysparkle DNS を探して「最適化しない」を選択してください</string>
 </resources>

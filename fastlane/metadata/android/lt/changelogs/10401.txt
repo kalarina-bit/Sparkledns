@@ -1,1 +1,2 @@
 • Ištaisyta: blokavimo sąrašai galėjo neatsinaujinti automatiškai, kai sistema atidėdavo foninius darbus (#14)
+• Nustatymai → Elgsena: rodoma, ar baterijos optimizavimas riboja programėlę, ir galima atidaryti puslapį apribojimui panaikinti

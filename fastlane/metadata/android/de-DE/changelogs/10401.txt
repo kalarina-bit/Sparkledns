@@ -1,1 +1,2 @@
 • Behoben: automatische Blocklisten-Updates konnten ausbleiben, wenn das System Hintergrundarbeit zurückhielt (#14)
+• Einstellungen → Verhalten: zeigt, ob die Akku-Optimierung die App bremst, und öffnet die Seite zum Aufheben

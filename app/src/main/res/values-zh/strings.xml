@@ -209,4 +209,9 @@
     <string name="fw_hint_root">即使保护已关闭，也会通过 root（iptables）拦截应用。可在设置中更改方式。</string>
     <string name="fw_hint_shizuku">即使保护已关闭，也会通过 Shizuku 由 Android 防火墙拦截应用。重启后需要重新运行 Shizuku。</string>
     <string name="boot_needs_vpn">请先在应用中开启一次保护，Android 才允许开机启动</string>
+    <string name="battery_title">电池不受限制</string>
+    <string name="battery_on">后台更新和保护不会被推迟</string>
+    <string name="battery_off">Android 可能推迟拦截列表更新并停止保护。点按以允许</string>
+    <string name="battery_hint_details">打开“电池”并选择“无限制”。在 OnePlus 上还需开启“允许后台活动”</string>
+    <string name="battery_hint_list">选择“所有应用”，找到 Skysparkle DNS 并选择“不优化”</string>
 </resources>

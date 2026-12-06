@@ -209,4 +209,9 @@
     <string name="fw_hint_root">Приложения блокируются через root (iptables), даже когда защита выключена. Способ меняется в настройках.</string>
     <string name="fw_hint_shizuku">Приложения блокируются брандмауэром Android через Shizuku, даже когда защита выключена. После перезагрузки Shizuku должен снова быть запущен.</string>
     <string name="boot_needs_vpn">Включите защиту один раз в приложении, чтобы Android разрешил запуск при загрузке</string>
+    <string name="battery_title">Батарея без ограничений</string>
+    <string name="battery_on">Фоновые обновления и защита не откладываются</string>
+    <string name="battery_off">Android может откладывать обновление блоклистов и останавливать защиту. Нажмите, чтобы разрешить</string>
+    <string name="battery_hint_details">Откройте «Батарея» и выберите «Без ограничений». На OnePlus также включите «Разрешить фоновую активность»</string>
+    <string name="battery_hint_list">Выберите «Все приложения», найдите Skysparkle DNS и отметьте «Не оптимизировать»</string>
 </resources>

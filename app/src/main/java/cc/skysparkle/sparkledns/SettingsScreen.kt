@@ -5,6 +5,11 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -357,6 +362,44 @@ private fun BehaviorCard() {
             if (on && android.net.VpnService.prepare(context) != null) {
                 Toast.makeText(context, R.string.boot_needs_vpn, Toast.LENGTH_LONG).show()
             }
+        }
+        ListDivider()
+        BatteryRow()
+    }
+}
+
+// Under battery optimization Android (and even more OnePlus, Xiaomi and others) holds back the
+// blocklist update job and may stop protection in the background. No special permission: the app
+// only opens the system page where the user lifts the restriction.
+@Composable
+private fun BatteryRow() {
+    val context = LocalContext.current
+    val power = remember { context.getSystemService(PowerManager::class.java) }
+    fun unrestricted() = power?.isIgnoringBatteryOptimizations(context.packageName) == true
+    var allowed by remember { mutableStateOf(unrestricted()) }
+    // Comes back from the system page with the new state
+    LifecycleResumeEffect(Unit) {
+        allowed = unrestricted()
+        onPauseOrDispose { }
+    }
+    SwitchRow(
+        icon = R.drawable.ic_battery,
+        title = stringResource(R.string.battery_title),
+        subtitle = stringResource(if (allowed) R.string.battery_on else R.string.battery_off),
+        checked = allowed,
+    ) {
+        // Android 12+ has "App battery usage: Unrestricted" in the app's own info page, where
+        // OnePlus also keeps "Allow background activity"; older versions only have the full list
+        val details = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val intent = if (details) {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        } else {
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        }
+        val opened = runCatching { context.startActivity(intent) }.isSuccess ||
+            runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }.isSuccess
+        if (opened) {
+            Toast.makeText(context, if (details) R.string.battery_hint_details else R.string.battery_hint_list, Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -210,4 +210,9 @@
     <string name="fw_hint_root">Apps are blocked with root (iptables), even while protection is off. Switch the method in Settings.</string>
     <string name="fw_hint_shizuku">Apps are blocked by Android’s firewall through Shizuku, even while protection is off. After a restart, Shizuku has to be running again.</string>
     <string name="boot_needs_vpn">Turn protection on once in the app, so Android allows it to start on boot</string>
+    <string name="battery_title">No battery restrictions</string>
+    <string name="battery_on">Background updates and protection are not held back</string>
+    <string name="battery_off">Android may hold back blocklist updates and stop protection. Tap to allow</string>
+    <string name="battery_hint_details">Open Battery and choose Unrestricted. On OnePlus also turn on Allow background activity</string>
+    <string name="battery_hint_list">Choose All apps, find Skysparkle DNS and select Don’t optimize</string>
 </resources>

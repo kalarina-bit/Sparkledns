@@ -209,4 +209,9 @@
     <string name="fw_hint_root">Programėlės blokuojamos per root (iptables), net kai apsauga išjungta. Būdą galima pakeisti nustatymuose.</string>
     <string name="fw_hint_shizuku">Programėles per Shizuku blokuoja Android užkarda, net kai apsauga išjungta. Po perkrovimo Shizuku turi vėl veikti.</string>
     <string name="boot_needs_vpn">Vieną kartą įjunkite apsaugą programėlėje, kad Android leistų ją paleisti įjungus įrenginį</string>
+    <string name="battery_title">Baterija be apribojimų</string>
+    <string name="battery_on">Foniniai atnaujinimai ir apsauga neatidedami</string>
+    <string name="battery_off">Android gali atidėti blokavimo sąrašų atnaujinimus ir sustabdyti apsaugą. Palieskite, kad leistumėte</string>
+    <string name="battery_hint_details">Atidarykite „Baterija“ ir pasirinkite „Neribojama“. OnePlus įrenginiuose taip pat įjunkite „Leisti foninę veiklą“</string>
+    <string name="battery_hint_list">Pasirinkite „Visos programos“, raskite Skysparkle DNS ir pažymėkite „Neoptimizuoti“</string>
 </resources>

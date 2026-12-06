@@ -1,1 +1,2 @@
 • Fixed: automatic blocklist updates could stop when the system held back background work (#14)
+• Settings → Behavior: shows whether battery optimization holds the app back and opens the page to lift it
