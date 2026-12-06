@@ -365,36 +365,37 @@ private class Session(
     // Blocklist and cache are answered right here; only real lookups go to the worker pool
     private fun dispatch(query: UdpPacket) {
         val question = DnsMessage.question(query.payload)
-        // An app cut off on the current network gets no address at all. Asked only when some app
-        // is blocked, since each check is a call into the system.
-        if (connectivity != null && AppFirewall.active && AppFirewall.isBlocked(AppFirewall.ownerOf(connectivity, query))) {
+        // The app that asked: shown with its icon in the log, and checked against the app firewall
+        val uid = if (connectivity != null) AppFirewall.ownerOf(connectivity, query) else -1
+        // An app cut off on the current network gets no address at all
+        if (AppFirewall.active && AppFirewall.isBlocked(uid)) {
             DnsMessage.errorReply(query.payload, DnsMessage.RCODE_NXDOMAIN)?.let { write(query, it) }
-            QueryLog.add(question, QueryStatus.BLOCKED, 0)
+            QueryLog.add(question, QueryStatus.BLOCKED, 0, uid)
             return
         }
         if (question != null && Blocklist.isBlocked(question.name)) {
             DnsMessage.errorReply(query.payload, DnsMessage.RCODE_NXDOMAIN)?.let { write(query, it) }
-            QueryLog.add(question, QueryStatus.BLOCKED, 0)
+            QueryLog.add(question, QueryStatus.BLOCKED, 0, uid)
             return
         }
         val cached = cache.get(query.payload)
         if (cached != null) {
             write(query, cached)
-            QueryLog.add(question, QueryStatus.CACHED, 0)
+            QueryLog.add(question, QueryStatus.CACHED, 0, uid)
             return
         }
         val queued = SystemClock.elapsedRealtime()
-        pool.execute { handle(query, question, queued) }
+        pool.execute { handle(query, question, uid, queued) }
     }
 
-    private fun handle(query: UdpPacket, question: DnsMessage.Question?, queued: Long) {
+    private fun handle(query: UdpPacket, question: DnsMessage.Question?, uid: Int, queued: Long) {
         try {
             val start = SystemClock.elapsedRealtime()
             // On a slow network lookups pile up behind the workers. Answer the stale ones with
             // SERVFAIL at once instead of spending a worker on them, so the queue drains.
             if (start - queued > QUEUE_TIMEOUT_MS) {
                 if (!alive.get()) return
-                QueryLog.add(question, QueryStatus.FAILED, (start - queued).toInt())
+                QueryLog.add(question, QueryStatus.FAILED, (start - queued).toInt(), uid)
                 DnsMessage.servfail(query.payload)?.let { write(query, it) }
                 return
             }
@@ -406,7 +407,7 @@ private class Session(
                 DnsMessage.servfail(query.payload)
             }
             if (!alive.get()) return
-            QueryLog.add(question, status, (SystemClock.elapsedRealtime() - start).toInt())
+            QueryLog.add(question, status, (SystemClock.elapsedRealtime() - start).toInt(), uid)
             answer?.let { write(query, it) }
         } catch (e: Exception) {
             Log.w(TAG, "Query failed", e)

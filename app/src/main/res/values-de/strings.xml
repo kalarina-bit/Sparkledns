@@ -163,7 +163,7 @@
     <string name="onb_point_independent">Nur unabhängige Server, nie Google oder Cloudflare</string>
     <string name="onb_key_title">Hol dir deinen Zugangsschlüssel</string>
     <string name="onb_key_text">Der SkySparkle-Server arbeitet mit einem persönlichen Schlüssel. Er ist kostenlos: Melde dich an, und die App holt den Schlüssel selbst.</string>
-    <string name="onb_key_step1">Tippe auf „Mit Skysparkle anmelden“ – die Seite öffnet sich im Browser</string>
+    <string name="onb_key_step1">Tippe auf „Mit Skysparkle anmelden“ – die Seite öffnet sich direkt in der App</string>
     <string name="onb_key_step2">Melde dich an oder erstelle ein kostenloses Konto</string>
     <string name="onb_key_step3">Tippe auf „Connect“ – du kommst mit dem Schlüssel hierher zurück</string>
     <string name="onb_next">Weiter</string>

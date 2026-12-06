@@ -14,8 +14,8 @@ class RefreshTest {
         val empty = QueryLog.snapshot()
         assertSame(empty, QueryLog.snapshot())
 
-        QueryLog.add(DnsMessage.Question("example.com", 1), QueryStatus.OK, 10)
-        QueryLog.add(DnsMessage.Question("example.org", 28), QueryStatus.CACHED, 0)
+        QueryLog.add(DnsMessage.Question("example.com", 1), QueryStatus.OK, 10, -1)
+        QueryLog.add(DnsMessage.Question("example.org", 28), QueryStatus.CACHED, 0, -1)
         val filled = QueryLog.snapshot()
 
         assertNotSame(empty, filled)

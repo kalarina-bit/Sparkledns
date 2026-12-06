@@ -24,11 +24,13 @@ import java.security.SecureRandom
 
 // Sign-in with a Skysparkle account: the app gets its access key without copying it by hand.
 //
-// OAuth for native apps (RFC 8252) with PKCE (RFC 7636): the account page opens in the browser,
-// so the password never passes through the app. After "Connect" the site opens
+// OAuth with PKCE (RFC 7636): the account page opens inside the app (SignInPage), so signing in
+// takes no trip to the browser and back. After "Connect" the site opens
 // https://skysparkle.cc/app/callback?code=…&state=… through an intent:// link that names this
-// package, so Android delivers it only to this app, and the app trades the one-time code for a
-// new key. Only this app knows the verifier, so even a code that leaked somewhere is useless.
+// package; the in-app page catches that link, and the app trades the one-time code for a new key.
+// Without a WebView on the device the page opens in the browser instead, and the same link comes
+// back through the intent filter. Only this app knows the verifier, so even a code that leaked
+// somewhere is useless.
 object SkysparkleSignIn {
     private const val CONNECT_URL = "https://skysparkle.cc/app/connect"
     private const val TOKEN_URL = "https://skysparkle.cc/api/app/token"
@@ -49,14 +51,31 @@ object SkysparkleSignIn {
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
+    // Address of the account page while it is open inside the app, null otherwise
+    private val _page = MutableStateFlow<String?>(null)
+    val page: StateFlow<String?> = _page.asStateFlow()
+
     // Not tied to a screen: rotating or leaving the screen must not cancel the exchange
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun isCallback(uri: Uri?): Boolean =
         uri?.scheme == "https" && uri.host == CALLBACK_HOST && uri.path == CALLBACK_PATH
 
-    // Opens the account page. Verifier and state are kept on disk: the system may stop the app
-    // while the browser is in front.
+    // The callback inside a link the in-app page is about to follow: the plain https address or the
+    // intent:// link the site uses for it. Null for every other link.
+    fun callbackIn(url: String): Uri? {
+        val uri = if (url.startsWith("intent:", ignoreCase = true)) {
+            runCatching { Intent.parseUri(url, Intent.URI_INTENT_SCHEME).data }.getOrNull()
+        } else {
+            Uri.parse(url)
+        }
+        return uri?.takeIf(::isCallback)
+    }
+
+    fun isAccountPage(uri: Uri?): Boolean = uri?.scheme == "https" && uri.host == CALLBACK_HOST
+
+    // Opens the account page inside the app. Verifier and state are kept on disk: the system may
+    // stop the app while the user is away from it.
     fun start(context: Context) {
         val verifier = randomToken(32)
         val state = randomToken(24)
@@ -71,16 +90,29 @@ object SkysparkleSignIn {
             .appendQueryParameter("device", Build.MODEL.take(40))
             .build()
         _state.value = State.Waiting
+        _page.value = url.toString()
+    }
+
+    // The device has no working WebView: the same page goes to the browser
+    fun openInBrowser(context: Context, url: String) {
+        _page.value = null
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: RuntimeException) {
             Log.w("SkysparkleDNS", "Cannot open the sign-in page", e)
             _state.value = State.Failed(R.string.no_browser)
         }
     }
 
-    // The browser came back to the app: check state, then trade the code for a key.
+    // Closed with the close button or Back before the sign-in finished
+    fun closePage() {
+        _page.value = null
+        cancelWaiting()
+    }
+
+    // The page reached the callback: check state, then trade the code for a key.
     fun handle(context: Context, uri: Uri) {
+        _page.value = null
         val app = context.applicationContext
         val p = pending(app)
         val state = p.getString(P_STATE, null)
@@ -123,8 +155,10 @@ object SkysparkleSignIn {
         if (s is State.Done || s is State.Failed) _state.value = State.Idle
     }
 
-    // Returning from the browser without finishing (back button) should not leave a spinner
+    // Returning from the browser without finishing (back button) should not leave a spinner.
+    // While the page is open inside the app the sign-in is still going on.
     fun cancelWaiting() {
+        if (_page.value != null) return
         if (_state.value == State.Waiting) _state.value = State.Idle
     }
 

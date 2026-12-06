@@ -163,7 +163,7 @@
     <string name="onb_point_independent">独立系サーバーのみ。Google や Cloudflare は使いません</string>
     <string name="onb_key_title">アクセスキーを取得</string>
     <string name="onb_key_text">SkySparkle サーバーは個人用キーで動作します。無料です：サインインすると、アプリが自動でキーを取得します。</string>
-    <string name="onb_key_step1">「Skysparkle でサインイン」をタップ — ブラウザでサイトが開きます</string>
+    <string name="onb_key_step1">「Skysparkle でサインイン」をタップ — アプリ内でサイトが開きます</string>
     <string name="onb_key_step2">サインインするか、無料アカウントを作成</string>
     <string name="onb_key_step3">「Connect」をタップ — キーを持ってここに戻ります</string>
     <string name="onb_next">次へ</string>

@@ -1,0 +1,2 @@
+• Anmeldung mit Skysparkle direkt in der App, ohne Umweg über den Browser
+• Aktivität zeigt das Symbol der App hinter jeder Anfrage (Android 10+)

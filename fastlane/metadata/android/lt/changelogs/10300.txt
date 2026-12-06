@@ -1,0 +1,2 @@
+• Prisijungimas su Skysparkle tiesiai programėlėje, be naršyklės
+• Veikloje rodoma užklausą siuntusios programėlės piktograma (Android 10+)

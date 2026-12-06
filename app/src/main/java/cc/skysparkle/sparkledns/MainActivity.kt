@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         OnboardingScreen(onDone = { onboarded = true })
                     }
+                    SignInPageHost()
                 }
             }
         }
@@ -88,8 +89,8 @@ class MainActivity : ComponentActivity() {
         handleSignIn(intent)
     }
 
-    // Back from the browser without finishing the sign-in. A real callback arrives in
-    // onNewIntent, which always runs before this
+    // Back from the browser without finishing the sign-in (only when the device has no WebView).
+    // A real callback arrives in onNewIntent, which always runs before this
     override fun onResume() {
         super.onResume()
         SkysparkleSignIn.cancelWaiting()

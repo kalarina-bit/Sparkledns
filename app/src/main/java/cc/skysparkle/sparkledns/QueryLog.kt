@@ -14,6 +14,8 @@ class QueryEntry(
     val type: Int,
     val status: QueryStatus,
     val latencyMs: Int,
+    // App that asked (Android 10+), -1 when Android does not say
+    val uid: Int,
 )
 
 // In-memory only: nothing is written to disk or sent anywhere. StatsStore keeps hourly
@@ -36,12 +38,12 @@ object QueryLog {
         delay(1000)
     }
 
-    fun add(question: DnsMessage.Question?, status: QueryStatus, latencyMs: Int) {
+    fun add(question: DnsMessage.Question?, status: QueryStatus, latencyMs: Int, uid: Int) {
         if (question == null) return
         val time = System.currentTimeMillis()
         synchronized(this) {
             if (entries.size >= MAX_ENTRIES) entries.removeFirst()
-            entries.addLast(QueryEntry(nextId++, time, question.name.ifEmpty { "." }, question.type, status, latencyMs))
+            entries.addLast(QueryEntry(nextId++, time, question.name.ifEmpty { "." }, question.type, status, latencyMs, uid))
             version.value++
         }
         // Hourly numbers for the charts; outside the lock above, as it takes a lock of its own

@@ -86,7 +86,7 @@ private class AppItem(val label: String, val packageName: String, val group: App
 
 // Decoded icons survive scrolling and tab switches instead of being rendered again every time.
 // Limited by memory rather than count, since icon size now follows the screen density.
-private val IconCache = object : LruCache<String, ImageBitmap>(10 * 1024 * 1024) {
+internal val IconCache = object : LruCache<String, ImageBitmap>(10 * 1024 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
 }
 
@@ -375,7 +375,7 @@ private fun groupOf(info: ApplicationInfo): AppGroup = when {
     else -> AppGroup.OTHER
 }
 
-private fun Drawable.toImageBitmap(size: Int): ImageBitmap {
+internal fun Drawable.toImageBitmap(size: Int): ImageBitmap {
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     setBounds(0, 0, size, size)

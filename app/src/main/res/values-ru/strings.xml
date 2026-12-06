@@ -163,7 +163,7 @@
     <string name="onb_point_independent">Только независимые серверы, без Google и Cloudflare</string>
     <string name="onb_key_title">Получите ключ доступа</string>
     <string name="onb_key_text">Сервер SkySparkle работает по личному ключу. Это бесплатно: войдите, и приложение получит ключ само.</string>
-    <string name="onb_key_step1">Нажмите «Войти через Skysparkle» — сайт откроется в браузере</string>
+    <string name="onb_key_step1">Нажмите «Войти через Skysparkle» — сайт откроется прямо в приложении</string>
     <string name="onb_key_step2">Войдите или создайте бесплатный аккаунт</string>
     <string name="onb_key_step3">Нажмите «Connect» — вы вернётесь сюда уже с ключом</string>
     <string name="onb_next">Далее</string>

@@ -89,6 +89,7 @@ object AppFirewall {
             override fun onReceive(c: Context, intent: Intent) {
                 if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return // an update, not an uninstall
                 val pkg = intent.data?.schemeSpecificPart ?: return
+                AppIcons.forget()
                 forget(c.applicationContext, pkg)
             }
         }

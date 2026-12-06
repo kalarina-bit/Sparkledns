@@ -1,0 +1,2 @@
+• Sign in with Skysparkle right inside the app, no trip to the browser
+• Activity shows the icon of the app behind each request (Android 10+)

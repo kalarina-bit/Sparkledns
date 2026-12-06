@@ -163,7 +163,7 @@
     <string name="onb_point_independent">Tik nepriklausomi serveriai, jokio Google ar Cloudflare</string>
     <string name="onb_key_title">Gaukite prieigos raktą</string>
     <string name="onb_key_text">SkySparkle serveris veikia su asmeniniu raktu. Tai nemokama: prisijunkite, ir programėlė gaus raktą pati.</string>
-    <string name="onb_key_step1">Paspauskite „Prisijungti su Skysparkle“ – svetainė atsidarys naršyklėje</string>
+    <string name="onb_key_step1">Paspauskite „Prisijungti su Skysparkle“ – svetainė atsidarys pačioje programėlėje</string>
     <string name="onb_key_step2">Prisijunkite arba susikurkite nemokamą paskyrą</string>
     <string name="onb_key_step3">Paspauskite „Prijungti“ – grįšite čia su raktu</string>
     <string name="onb_next">Toliau</string>

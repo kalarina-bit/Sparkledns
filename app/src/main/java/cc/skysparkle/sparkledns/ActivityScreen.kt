@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -81,9 +83,10 @@ private val OtherColor = Palette.Track
 
 private class Slice(val label: String, val share: Float, val color: Color)
 
-// One row of the log: every query for a domain, shown by its newest one. A data class, so a
-// rebuilt list with the same groups counts as unchanged.
-private data class DomainGroup(val latest: QueryEntry, val types: List<Int>, val count: Int)
+// One row of the log: every query for a domain, shown by its newest one, with the icon of the app
+// that asked for it most recently. A data class, so a rebuilt list with the same groups counts
+// as unchanged.
+private data class DomainGroup(val latest: QueryEntry, val types: List<Int>, val count: Int, val uid: Int)
 
 // The log is newest first, so the first entry of a domain is its newest one and the groups come
 // out in the order their domains were last asked for. Names differ only in letter case when a
@@ -92,15 +95,17 @@ private fun groupByDomain(entries: List<QueryEntry>): List<DomainGroup> {
     class Builder(val latest: QueryEntry) {
         val types = LinkedHashSet<Int>()
         var count = 0
+        var uid = -1
     }
     val groups = LinkedHashMap<String, Builder>()
     for (entry in entries) {
         val group = groups.getOrPut(entry.domain.lowercase(Locale.ROOT)) { Builder(entry) }
         group.types += entry.type
         group.count++
+        if (group.uid < 0 && AppIcons.isApp(entry.uid)) group.uid = entry.uid
     }
     // Types in numeric order: A, then AAAA, then HTTPS
-    return groups.values.map { DomainGroup(it.latest, it.types.sorted(), it.count) }
+    return groups.values.map { DomainGroup(it.latest, it.types.sorted(), it.count, it.uid) }
 }
 
 @Composable
@@ -213,6 +218,7 @@ fun ActivityScreen(bottomPadding: Dp, modifier: Modifier = Modifier) {
             QueryRow(
                 modifier = Modifier.animateItem(),
                 entry = entry,
+                uid = group.uid,
                 types = group.types,
                 count = group.count,
                 first = index == 0,
@@ -489,6 +495,7 @@ private fun Donut(slices: List<Slice>, modifier: Modifier = Modifier) {
 private fun QueryRow(
     modifier: Modifier,
     entry: QueryEntry,
+    uid: Int,
     types: List<Int>,
     count: Int,
     first: Boolean,
@@ -524,14 +531,26 @@ private fun QueryRow(
                     .padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(avatarBackground),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(initialOf(entry.domain), color = avatarColor, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                // The app that asked; Android 9 and older, and Android itself, keep the letter
+                val app = rememberAppIcon(uid, 34.dp)
+                if (app != null) {
+                    Image(
+                        app.icon,
+                        contentDescription = app.app.label,
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(9.dp)),
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(avatarBackground),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(initialOf(entry.domain), color = avatarColor, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
