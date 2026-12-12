@@ -1,0 +1,41 @@
+# Redraws the README badges (assets/badges/*.svg): on every release, once a day and on demand.
+name: Badges
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 5 * * *"
+  push:
+    branches: [main]
+    paths: [".github/scripts/badges.py", ".github/workflows/badges.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badges
+  cancel-in-progress: false
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Draw badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/badges.py "${{ github.repository }}" cc.skysparkle.sparkledns GPL-3.0
+
+      - name: Commit changes
+        run: |
+          git add assets/badges
+          if git diff --cached --quiet; then echo "Badges are up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update badges"
+          git push

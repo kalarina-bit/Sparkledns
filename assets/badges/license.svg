@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="22" viewBox="0 0 145 22" role="img" aria-label="license: GPL-3.0">
+  <title>license: GPL-3.0</title>
+  <path d="M67 0H137L145 11.0L137 22H67Z" fill="#2a2a2e"/>
+  <path d="M0 0H67L75 11.0L67 22H0L5 11.0Z" fill="#0a0a0b"/>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="11" letter-spacing="0">
+    <text x="13" y="15.0" fill="#9c9ca3" textLength="46.2" lengthAdjust="spacingAndGlyphs">license</text>
+    <text x="83" y="15.0" fill="#f4f4f5" textLength="46.2" lengthAdjust="spacingAndGlyphs">GPL-3.0</text>
+  </g>
+</svg>

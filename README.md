@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kalarina-bit/Sparkledns/releases/latest"><img src="https://img.shields.io/github/v/release/kalarina-bit/Sparkledns?style=flat-square&label=release&labelColor=0a0a0b&color=2a2a2e" alt="Latest release"></a>
-  <a href="https://f-droid.org/packages/cc.skysparkle.sparkledns/"><img src="https://img.shields.io/f-droid/v/cc.skysparkle.sparkledns?style=flat-square&label=f-droid&labelColor=0a0a0b&color=2a2a2e" alt="F-Droid version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2a2a2e?style=flat-square&labelColor=0a0a0b" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/kalarina-bit/Sparkledns/releases/latest"><img src="assets/badges/release.svg" alt="Latest release"></a>
+  <a href="https://f-droid.org/packages/cc.skysparkle.sparkledns/"><img src="assets/badges/fdroid.svg" alt="F-Droid version"></a>
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: GPL-3.0"></a>
 </p>
 
 <p align="center">
