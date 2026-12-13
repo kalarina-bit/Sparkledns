@@ -2,7 +2,7 @@
   <img src="assets/icon-rounded.png" width="104" alt="Skysparkle DNS icon">
 </p>
 
-<h1 align="center">Skysparkle DNS: Private DNS &amp; DoH</h1>
+<h1 align="center">Skysparkle DNS: Private DoH</h1>
 
 <p align="center">
   <b>Encrypted DNS over HTTPS, tracker blocklists, live query log and per-app rules</b><br>
