@@ -20,7 +20,7 @@
   <a href="https://f-droid.org/packages/cc.skysparkle.sparkledns/"><img src="assets/badge_fdroid.png" height="52" alt="Get it on F-Droid"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kalarina-bit/Sparkledns"><img src="assets/badge_obtainium.png" height="52" alt="Get it on Obtainium"></a>
   <a href="https://github.com/kalarina-bit/Sparkledns/releases/latest"><img src="assets/badge_github.png" height="52" alt="Get it on GitHub"></a>
-  <a href="https://nocturna.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_nocturna.png" height="52" alt="Get it on Nocturna"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_alata.png" height="52" alt="Get it on Alata"></a>
 </p>
 
 <p align="center">
