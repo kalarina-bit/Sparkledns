@@ -1,5 +1,7 @@
 <p>Schütze deine DNS-Anfragen mit verschlüsseltem DNS-over-HTTPS, während dein übriger Internetverkehr über die normale Verbindung läuft. Skysparkle DNS gibt dir die Kontrolle über DNS, ohne dein ganzes Gerät über einen VPN-Server zu leiten.</p>
 
+<p>Skysparkle DNS funktioniert nur, wenn die App über den Store Alata installiert wurde: https://alata.skysparkle.cc/g/skysparkle-dns-private-doh. Eine Kopie aus einer anderen Quelle bittet dich, sie über Alata zu installieren.</p>
+
 <ul>
 <li>Sende DNS-Anfragen per RFC 8484 an den DoH-Server deiner Wahl.</li>
 <li>Prüfe Protokoll und Latenz eines Servers, bevor du dich verbindest.</li>
@@ -7,6 +9,8 @@
 <li>Füge eigene Domainregeln oder Blocklisten per URL hinzu, inklusive der Vorlagen HaGeZi Pro, Pro++ und TIF, die sich täglich oder wöchentlich automatisch aktualisieren.</li>
 <li>Lass ausgewählte Apps den DNS-Tunnel umgehen.</li>
 <li>Verbinde oder trenne mit einem Tippen oder über die Kachel in den Schnelleinstellungen.</li>
+<li>Pausiere das Blockieren für ein paar Minuten, erlaube einzelne Domains dauerhaft und sieh, welche Liste eine Anfrage blockiert hat.</li>
+<li>Wähle einen Ersatzserver, der antwortet, wenn der Hauptserver ausfällt.</li>
 </ul>
 
 <p>Skysparkle DNS erstellt einen lokalen VPN-Tunnel, der nur den DNS-Verkehr erfasst. DNS-Anfragen gehen an den gewählten DoH-Server, alles andere nutzt deine normale Verbindung. Wechselst du den Server während der Verbindung, startet der Tunnel automatisch neu. Keine Analysedienste und keine Google-Play-Dienste.</p>

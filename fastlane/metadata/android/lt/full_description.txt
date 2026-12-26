@@ -1,5 +1,7 @@
 <p>Apsaugokite savo DNS užklausas šifruotu DNS-over-HTTPS, o likęs interneto srautas tegul eina įprastu ryšiu. Skysparkle DNS leidžia valdyti DNS, nenukreipiant viso įrenginio per VPN serverį.</p>
 
+<p>Skysparkle DNS veikia tik įdiegta per programėlių parduotuvę „Alata“: https://alata.skysparkle.cc/g/skysparkle-dns-private-doh. Kopija iš kito šaltinio paprašys įdiegti programėlę iš „Alata“.</p>
+
 <ul>
 <li>Siųskite DNS užklausas pasirinktam DoH serveriui pagal RFC 8484.</li>
 <li>Prieš jungdamiesi patikrinkite serverio protokolą ir delsą.</li>
@@ -7,6 +9,8 @@
 <li>Pridėkite savo domenų taisykles arba blokavimo sąrašus pagal URL, įskaitant HaGeZi Pro, Pro++ ir TIF šablonus, automatiškai atnaujinamus kasdien arba kas savaitę.</li>
 <li>Leiskite pasirinktoms programėlėms apeiti DNS tunelį.</li>
 <li>Prisijunkite ar atsijunkite vienu palietimu arba per sparčiųjų nustatymų plytelę.</li>
+<li>Pristabdykite blokavimą kelioms minutėms, visada leiskite pasirinktus domenus ir matykite, kuris sąrašas užblokavo užklausą.</li>
+<li>Pasirinkite atsarginį serverį, kuris atsako, kai pagrindinis neveikia.</li>
 </ul>
 
 <p>Skysparkle DNS sukuria vietinį VPN tunelį, kuris perima tik DNS srautą. DNS užklausos keliauja į pasirinktą DoH serverį, visa kita naudoja įprastą ryšį. Pakeitus serverį prisijungus, tunelis automatiškai paleidžiamas iš naujo. Jokios analitikos ir jokių Google Play paslaugų.</p>

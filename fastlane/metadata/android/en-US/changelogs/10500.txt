@@ -1,0 +1,6 @@
+• Important: from this version the app opens only when it is installed through the Alata store (alata.skysparkle.cc). Copies from other stores stop working
+• New design in light and dark: a piece of amber that catches trackers
+• Always allowed: domains that are never blocked
+• Pause blocking for 5, 15 or 60 minutes
+• Tap a request to see which list blocked it
+• Backup server for when the main one is silent
