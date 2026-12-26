@@ -2,6 +2,7 @@ package cc.skysparkle.sparkledns
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -46,6 +48,9 @@ import kotlinx.coroutines.flow.StateFlow
 // The app works only when the Alata store has installed it: https://alata.skysparkle.cc/developers/sdk
 // Debug builds always pass, the library sees to that.
 object Store {
+    // Skysparkle DNS in the catalogue; the Alata app opens this address on the same page
+    internal const val PAGE = "https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"
+
     // Result of the last check in this process, null until the first one is done
     private val _result = MutableStateFlow<Result?>(null)
     val result: StateFlow<Result?> = _result
@@ -79,6 +84,14 @@ object Store {
         if (launch != null && runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
         openSite(context)
     }
+
+    // The page of Skysparkle DNS, right inside Alata when it is installed
+    fun openPage(context: Context) {
+        val inStore = Intent(Intent.ACTION_VIEW, Uri.parse(PAGE)).setPackage(AlataLicense.STORE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(inStore) }.isFailure) openPageOnSite(context)
+    }
+
+    fun openPageOnSite(context: Context) = openUrl(context, PAGE)
 
     fun openSite(context: Context) = openUrl(context, AlataLicense.STORE_URL)
 }
@@ -160,15 +173,23 @@ internal fun StorePage(result: Result) {
             Spacer(Modifier.height(8.dp))
             val button = Modifier.fillMaxWidth().height(52.dp)
             val shape = RoundedCornerShape(16.dp)
-            val needsStore = result == Result.STORE_MISSING || result == Result.STORE_NOT_GENUINE
-            if (result != Result.OFFLINE) {
-                Button({ if (needsStore) Store.openSite(context) else Store.open(context) }, button, shape = shape) {
-                    Text(stringResource(if (needsStore) R.string.store_get else R.string.store_open), fontWeight = FontWeight.SemiBold)
+            when (result) {
+                Result.STORE_MISSING, Result.STORE_NOT_GENUINE -> {
+                    Button({ Store.openSite(context) }, button, shape = shape) { StoreLabel(R.string.store_get) }
+                    OutlinedButton({ Store.openPageOnSite(context) }, button, shape = shape) { StoreLabel(R.string.store_page) }
                 }
+                Result.NOT_FROM_STORE -> Button({ Store.openPage(context) }, button, shape = shape) { StoreLabel(R.string.store_open_page) }
+                Result.NOT_IN_STORE -> Button({ Store.open(context) }, button, shape = shape) { StoreLabel(R.string.store_open) }
+                Result.OFFLINE, Result.LICENSED -> Unit
             }
             OutlinedButton({ Store.check(context) }, button, shape = shape) {
-                Text(stringResource(R.string.store_retry), fontWeight = FontWeight.SemiBold)
+                StoreLabel(R.string.store_retry)
             }
         }
     }
+}
+
+@Composable
+private fun StoreLabel(@StringRes text: Int) {
+    Text(stringResource(text), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }

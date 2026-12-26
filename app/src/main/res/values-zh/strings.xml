@@ -257,4 +257,6 @@
     <string name="store_get">获取 Alata</string>
     <string name="store_open">打开 Alata</string>
     <string name="store_retry">重新检查</string>
+    <string name="store_page">Skysparkle DNS 页面</string>
+    <string name="store_open_page">在 Alata 中打开</string>
 </resources>

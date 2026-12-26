@@ -257,4 +257,6 @@
     <string name="store_get">Alataを入手</string>
     <string name="store_open">Alataを開く</string>
     <string name="store_retry">再確認</string>
+    <string name="store_page">Skysparkle DNSのページ</string>
+    <string name="store_open_page">Alataで開く</string>
 </resources>

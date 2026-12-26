@@ -258,4 +258,6 @@
     <string name="store_get">Get Alata</string>
     <string name="store_open">Open Alata</string>
     <string name="store_retry">Check again</string>
+    <string name="store_page">Skysparkle DNS page</string>
+    <string name="store_open_page">Open in Alata</string>
 </resources>

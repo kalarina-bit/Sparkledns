@@ -257,4 +257,6 @@
     <string name="store_get">Скачать Alata</string>
     <string name="store_open">Открыть Alata</string>
     <string name="store_retry">Проверить снова</string>
+    <string name="store_page">Страница Skysparkle DNS</string>
+    <string name="store_open_page">Открыть в Alata</string>
 </resources>
