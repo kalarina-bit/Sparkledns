@@ -241,7 +241,7 @@
     <string name="detail_type">Тип записи</string>
     <string name="detail_answer">Время ответа</string>
     <string name="theme_title">Оформление</string>
-    <string name="theme_system">Как в системе</string>
+    <string name="theme_system">Системное</string>
     <string name="theme_light">Светлое</string>
     <string name="theme_dark">Тёмное</string>
     <string name="backup_title">Запасной сервер</string>
