@@ -14,8 +14,8 @@ android {
         targetSdk = 36
         // Single source of truth: the About screen reads these through BuildConfig.
         // Kept as plain literals so F-Droid can detect new versions. Code = major * 10000 + minor * 100 + patch.
-        versionCode = 10401
-        versionName = "1.4.1"
+        versionCode = 10500
+        versionName = "1.5.0"
     }
 
     buildTypes {
@@ -85,6 +85,8 @@ dependencies {
     // Shizuku (Apache-2.0): shell rights for the firewall without root
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // Alata (MIT): the app opens only when the Alata store has installed it
+    implementation(libs.alata.sdk)
 
     // Debug builds only, never part of a release
     debugImplementation(libs.leakcanary.android)

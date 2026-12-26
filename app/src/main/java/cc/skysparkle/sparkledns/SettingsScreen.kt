@@ -4,19 +4,20 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
-import android.os.Build
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.Settings
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -29,10 +30,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -40,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -68,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -95,6 +101,8 @@ fun SettingsScreen(
     var shownResult by rememberSaveable(stateSaver = TestResultSaver) { mutableStateOf<TestResult?>(null) } // kept while the card animates out
     var testing by remember { mutableStateOf(false) }
     val excludedCount = remember { prefs.excludedApps.size }
+    var backupId by remember { mutableStateOf(prefs.backupId) }
+    var showBackup by rememberSaveable { mutableStateOf(false) }
 
     val selectedProvider = remember(selected, customServers, keyInput) { prefs.resolve() }
     val canConnect = selectedProvider.url.toHttpUrlOrNull()?.isHttps == true
@@ -196,6 +204,32 @@ fun SettingsScreen(
             AddServerRow(onClick = ::addCustom)
         }
 
+        Column(Modifier.fillMaxWidth().appCard()) {
+            val backup = remember(selected, customServers, keyInput, backupId) { prefs.resolveBackup() }
+            NavRow(
+                icon = R.drawable.ic_swap,
+                title = stringResource(R.string.backup_title),
+                subtitle = backup?.displayName(context) ?: stringResource(R.string.backup_desc),
+                onClick = { showBackup = true },
+            )
+        }
+        if (showBackup) {
+            BackupDialog(
+                options = (Providers.builtIn.map { it.id } + customServers.map { it.providerId })
+                    .filter { it != selected }
+                    .map { prefs.resolve(it) }
+                    .filter { it.url.toHttpUrlOrNull()?.isHttps == true },
+                picked = backupId,
+                onPick = { id ->
+                    backupId = id
+                    prefs.backupId = id
+                    // Takes effect with a new session, which replaces the running one in place
+                    if (active != null) sendAction(context, DohVpnService.ACTION_START)
+                },
+                onDismiss = { showBackup = false },
+            )
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = ::runTest,
@@ -242,11 +276,14 @@ fun SettingsScreen(
                 HintCard(
                     text = result.text,
                     icon = if (result.ok) R.drawable.ic_check else R.drawable.ic_alert,
-                    tint = if (result.ok) CachedColor else Palette.Blocked,
+                    tint = if (result.ok) Palette.Good else Palette.Bad,
                     onDismiss = { testResult = null },
                 )
             }
         }
+
+        SectionLabel(stringResource(R.string.theme_title), Modifier.padding(top = 8.dp))
+        ThemePicker(onPick = { prefs.theme = it })
 
         SectionLabel(stringResource(R.string.settings_general), Modifier.padding(top = 8.dp))
         Column(Modifier.fillMaxWidth().appCard()) {
@@ -278,6 +315,86 @@ fun SettingsScreen(
         SectionLabel(stringResource(R.string.settings_behavior), Modifier.padding(top = 8.dp))
         BehaviorCard()
     }
+}
+
+// Follow the system, light or dark; the whole app changes at once
+@Composable
+private fun ThemePicker(onPick: (AppTheme) -> Unit) {
+    val current by AppTheme.current.collectAsStateWithLifecycle()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Palette.Card)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        AppTheme.entries.forEach { theme ->
+            val picked = theme == current
+            val background by animateColorAsState(if (picked) Palette.Accent else Palette.Card, Motion.color, label = "theme")
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .drawBehind { drawRect(background) }
+                    .selectable(selected = picked, role = Role.RadioButton) {
+                        AppTheme.current.value = theme
+                        onPick(theme)
+                    }
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(theme.label),
+                    color = if (picked) Palette.AccentInk else Palette.Fg2,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+// Which server answers when the main one is silent
+@Composable
+private fun BackupDialog(options: List<DohProvider>, picked: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.backup_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    stringResource(R.string.backup_note),
+                    color = Palette.Fg2,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+                val current = options.firstOrNull { it.id == picked }?.id
+                (listOf(null) + options).forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(selected = option?.id == current, onClick = { onPick(option?.id) }, role = Role.RadioButton)
+                            .heightIn(min = 46.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = option?.id == current, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(option?.displayName(context) ?: stringResource(R.string.auto_off), color = Palette.Fg, fontSize = 15.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+        containerColor = Palette.CardHigh,
+    )
 }
 
 // How "Block apps" is enforced, and whether protection starts with the device
@@ -425,7 +542,7 @@ private fun SwitchRow(
         Icon(painterResource(icon), contentDescription = null, tint = Palette.Accent.copy(alpha = alpha), modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Palette.Fg.copy(alpha = alpha), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Palette.Fg.copy(alpha = alpha), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = Palette.Fg3.copy(alpha = alpha), fontSize = 12.sp, lineHeight = 16.sp)
         }
         Spacer(Modifier.width(12.dp))
@@ -462,7 +579,7 @@ private fun CustomServerEditor(server: CustomServer, onChange: (CustomServer) ->
             modifier = Modifier.fillMaxWidth(),
         )
         if (!valid) {
-            Text(stringResource(R.string.invalid_url), color = Palette.Blocked, fontSize = 12.sp)
+            Text(stringResource(R.string.invalid_url), color = Palette.Bad, fontSize = 12.sp)
         }
         OutlinedTextField(
             value = server.bootstrap,
@@ -492,9 +609,9 @@ private fun CustomServerEditor(server: CustomServer, onChange: (CustomServer) ->
             AppSwitch(checked = server.http3, onCheckedChange = null)
         }
         TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
-            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Palette.Blocked, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Palette.Bad, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.delete_server), color = Palette.Blocked)
+            Text(stringResource(R.string.delete_server), color = Palette.Bad)
         }
     }
 }
@@ -511,7 +628,7 @@ private fun AddServerRow(onClick: () -> Unit) {
     ) {
         Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.add_server), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.add_server), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -560,7 +677,7 @@ internal fun SignInButton(again: Boolean, modifier: Modifier = Modifier, shape: 
         }
         Text(
             stringResource(if (working) R.string.sign_in_working else if (again) R.string.sign_in_again else R.string.sign_in),
-            fontWeight = if (again) null else FontWeight.Bold,
+            fontWeight = if (again) null else FontWeight.SemiBold,
         )
     }
     if (again) {
@@ -573,7 +690,7 @@ internal fun SignInButton(again: Boolean, modifier: Modifier = Modifier, shape: 
 // The key is personal, so the clipboard is told to hide it from previews (Android 13+),
 // and Android 13+ confirms the copy itself
 private fun copyKeyAddress(context: Context, key: String) {
-    val clip = ClipData.newPlainText("SkySparkle", SkysparkleKey.url(key))
+    val clip = ClipData.newPlainText("Skysparkle", SkysparkleKey.url(key))
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
     }
@@ -614,7 +731,7 @@ private fun ServerRow(
     onClick: () -> Unit,
 ) {
     val highlight by animateColorAsState(
-        if (selected) Palette.Accent.copy(alpha = 0.06f) else Color.Transparent,
+        if (selected) Palette.AmberSoft.copy(alpha = Palette.AmberSoft.alpha * 0.45f) else Palette.AmberSoft.copy(alpha = 0f),
         animationSpec = Motion.color,
         label = "highlight",
     )
@@ -633,7 +750,7 @@ private fun ServerRow(
                 title,
                 color = Palette.Fg,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -677,7 +794,7 @@ private fun NavRow(@DrawableRes icon: Int, title: String, subtitle: String, onCl
         Icon(painterResource(icon), contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = Palette.Fg3, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Chevron()

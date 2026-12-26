@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -38,7 +39,7 @@ class DnsTileService : TileService() {
                 // The tile can start a fresh process: read settings from storage off the main thread,
                 // which also leaves them in memory for onClick
                 val prefs = withContext(Dispatchers.IO) { Prefs(applicationContext).also { it.providerId } }
-                DohVpnService.active.collect { updateTile(prefs) }
+                combine(DohVpnService.active, Pause.until) { _, _ -> }.collect { updateTile(prefs) }
             }
         }
     }
@@ -53,8 +54,8 @@ class DnsTileService : TileService() {
         if (!running) {
             val provider = Prefs(this).resolve()
             val urlValid = provider.url.toHttpUrlOrNull()?.isHttps == true
-            // VPN consent or a broken custom URL can only be handled in the app
-            if (VpnService.prepare(this) != null || !urlValid) {
+            // VPN consent, a broken custom URL or a missing store can only be handled in the app
+            if (VpnService.prepare(this) != null || !urlValid || !Store.allows(this)) {
                 openApp()
                 return
             }
@@ -83,7 +84,8 @@ class DnsTileService : TileService() {
         tile.state = if (active != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(R.string.app_name)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = (active ?: prefs.resolve()).displayName(this)
+            tile.subtitle = if (active != null && Pause.isActive()) getString(R.string.paused)
+            else (active ?: prefs.resolve()).displayName(this)
         }
         tile.updateTile()
     }

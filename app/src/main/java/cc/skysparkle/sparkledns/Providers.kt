@@ -21,7 +21,7 @@ object Providers {
     val builtIn = listOf(
         // The address is personal: Prefs.resolve() adds the access key from skysparkle.cc
         DohProvider(
-            "skysparkle", "SkySparkle", SkysparkleKey.BASE_URL,
+            "skysparkle", "Skysparkle", SkysparkleKey.BASE_URL,
             http3 = true, policy = "https://skysparkle.cc/privacy?lang=en",
         ),
         DohProvider(

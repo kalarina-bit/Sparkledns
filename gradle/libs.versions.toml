@@ -8,6 +8,7 @@ kotlinxCoroutines = "1.11.0"
 okhttp = "5.4.0"
 shizuku = "13.1.5"
 leakcanary = "2.14"
+alata = "v1.11.0"
 junit = "4.13.2"
 
 [libraries]
@@ -20,6 +21,7 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
+alata-sdk = { group = "com.github.kalarina-bit.alata-android", name = "sdk", version.ref = "alata" }
 leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

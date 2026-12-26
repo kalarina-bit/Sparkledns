@@ -432,7 +432,7 @@ fun FirewallScreen(modifier: Modifier = Modifier) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!supported) {
-                    HintCard(stringResource(R.string.fw_needs_q), icon = R.drawable.ic_alert, tint = Palette.Blocked)
+                    HintCard(stringResource(R.string.fw_needs_q), icon = R.drawable.ic_alert, tint = Palette.Warn)
                 } else if (method != FirewallMethod.VPN) {
                     HintCard(
                         stringResource(if (method == FirewallMethod.ROOT) R.string.fw_hint_root else R.string.fw_hint_shizuku),
@@ -581,7 +581,7 @@ private fun NetworkToggle(@DrawableRes icon: Int, label: String, blocked: Boolea
         modifier = Modifier
             .size(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (blocked) Palette.Blocked.copy(alpha = 0.14f) else Palette.CardHigh)
+            .background(if (blocked) Palette.AmberSoft else Palette.CardHigh)
             .toggleable(value = blocked, enabled = enabled, role = Role.Switch, onValueChange = onToggle)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .drawWithContent {

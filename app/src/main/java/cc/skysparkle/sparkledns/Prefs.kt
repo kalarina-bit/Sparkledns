@@ -1,6 +1,7 @@
 package cc.skysparkle.sparkledns
 
 import android.content.Context
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 class Prefs(context: Context) {
     private val sp = context.applicationContext.getSharedPreferences("doh", Context.MODE_PRIVATE)
@@ -83,10 +84,31 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_PRIVATE_DNS, null) ?: ""
         set(value) = sp.edit().putString(KEY_PRIVATE_DNS, value).apply()
 
+    // Alata has confirmed that it installed this copy
+    var storeConfirmed: Boolean
+        get() = sp.getBoolean(KEY_STORE, false)
+        set(value) = sp.edit().putBoolean(KEY_STORE, value).apply()
+
+    var theme: AppTheme
+        get() = AppTheme.entries.firstOrNull { it.name == sp.getString(KEY_THEME, null) } ?: AppTheme.SYSTEM
+        set(value) = sp.edit().putString(KEY_THEME, value.name).apply()
+
+    // Server that answers when the main one does not, null when the user has not picked one
+    var backupId: String?
+        get() = sp.getString(KEY_BACKUP, null)
+        set(value) = sp.edit().putString(KEY_BACKUP, value).apply()
+
     // Without a key the Skysparkle entry has an empty address, so it cannot connect.
     // A custom server that was deleted falls back to the default one
-    fun resolve(): DohProvider {
-        val id = providerId
+    fun resolve(): DohProvider = resolve(providerId)
+
+    // The backup server, unless it is the main one, was deleted or has no usable address
+    fun resolveBackup(): DohProvider? {
+        val id = backupId?.takeIf { it != providerId } ?: return null
+        return resolve(id).takeIf { it.id == id && it.url.toHttpUrlOrNull()?.isHttps == true }
+    }
+
+    fun resolve(id: String): DohProvider {
         if (id.startsWith(CustomServers.PREFIX)) {
             customServers.firstOrNull { it.providerId == id }?.let { return it.toProvider() }
         }
@@ -112,5 +134,8 @@ class Prefs(context: Context) {
         const val KEY_SHIZUKU_BLOCKED = "firewall_shizuku_blocked"
         const val KEY_FW_BOOT = "firewall_boot"
         const val KEY_START_ON_BOOT = "start_on_boot"
+        const val KEY_STORE = "store_confirmed"
+        const val KEY_THEME = "theme"
+        const val KEY_BACKUP = "backup_provider"
     }
 }

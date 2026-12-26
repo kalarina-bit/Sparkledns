@@ -12,14 +12,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,24 +26,28 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,19 +60,13 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -83,11 +76,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -95,6 +87,8 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private const val HOUR_MS = 3_600_000L
 
@@ -105,10 +99,7 @@ private data class Bar(val total: Long, val blocked: Long)
 // A refresh that brings equal data leaves the chart alone.
 private data class Chart(val period: StatsPeriod, val bars: List<Bar>, val labels: List<String>)
 
-private val ChartLabelStyle = TextStyle(color = Palette.Fg3, fontSize = 10.sp)
-
-// Where the three grip lines on the knob of the power switch sit, as fractions of its width
-private val KnobLines = floatArrayOf(0.29f, 0.5f, 0.71f)
+private fun chartLabelStyle(color: Color) = TextStyle(color = color, fontSize = 10.sp)
 
 @Composable
 fun HomeScreen(
@@ -133,9 +124,12 @@ fun HomeScreen(
     var period by rememberSaveable { mutableStateOf(StatsPeriod.DAY) }
     var summary by remember { mutableStateOf(StatsStore.summary(period.hours)) }
     var chartData by remember { mutableStateOf(buildChart(period)) }
+    // The trackers stuck in the stone; each keeps its place while newer ones come in
+    var caught by remember { mutableStateOf(trap(emptyList(), latestCaught())) }
     fun refreshStats() {
         summary = StatsStore.summary(period.hours)
         chartData = buildChart(period)
+        caught = trap(caught, latestCaught())
     }
     OnQueryLogChange { refreshStats() }
     val statsVersion by StatsStore.version.collectAsStateWithLifecycle()
@@ -146,6 +140,8 @@ fun HomeScreen(
     val canConnect = selected.url.toHttpUrlOrNull()?.isHttps == true
     val needsKey = selected.id == Providers.DEFAULT_ID && !canConnect
     val shown = active ?: selected
+    val standIn by DohVpnService.standIn.collectAsStateWithLifecycle()
+    val paused = rememberPaused()
     val usesHttp3 = shown.http3 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
     val crashReport by CrashLog.report.collectAsStateWithLifecycle()
@@ -205,30 +201,64 @@ fun HomeScreen(
         }
     }
 
-    val glow by animateFloatAsState(if (running) 1f else 0f, tween(600), label = "glow")
     val wide = windowWidth() >= WideLayoutWidth
     val side = sidePadding(windowWidth(), if (wide) MaxWideContentWidth else MaxContentWidth)
     // A tall screen gets a taller chart instead of empty space under the content
     val chartHeight = if (wide) {
         (windowHeight() - 420.dp).coerceIn(160.dp, 360.dp)
     } else {
-        (windowHeight() - 700.dp).coerceIn(150.dp, 320.dp)
+        (windowHeight() - 760.dp).coerceIn(140.dp, 240.dp)
     }
 
+    // The stone leaves room for the buttons and the numbers on a small phone
+    val stoneWidth = (windowHeight() * 0.36f).coerceIn(200.dp, 330.dp)
+
     val status: @Composable () -> Unit = {
-        StatusCard(
+        StatusHeader(
             running = running,
-            providerName = shown.displayName(context),
-            http3 = usesHttp3,
-            enabled = !busy && (running || canConnect),
-            onToggle = ::toggle,
+            text = when {
+                !running -> stringResource(R.string.home_off_desc)
+                standIn != null -> stringResource(R.string.home_via_backup, standIn!!.displayName(context))
+                else -> stringResource(R.string.home_via, shown.displayName(context)) + if (usesHttp3) " · HTTP/3" else ""
+            },
             onOpenServers = onOpenServers,
         )
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            AmberStone(
+                on = running,
+                resting = paused,
+                caught = if (paused) emptyList() else caught,
+                enabled = !busy && (running || canConnect),
+                description = stringResource(if (running) R.string.disconnect else R.string.connect),
+                onToggle = ::toggle,
+                modifier = Modifier.width(stoneWidth),
+            )
+            val hint = when {
+                !running -> stringResource(R.string.stone_hint_off)
+                paused -> null
+                blocking && total > 0 && caught.all { it == null } -> stringResource(R.string.stone_empty)
+                else -> null
+            }
+            if (hint != null) {
+                Text(hint, color = Palette.Fg3, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            }
+            StoneActions(
+                running = running,
+                paused = paused,
+                canPause = blocking && total > 0,
+                enabled = !busy && (running || canConnect),
+                onToggle = ::toggle,
+            )
+        }
         if (needsKey && !running) {
             HintCard(
                 text = stringResource(R.string.key_needed),
                 icon = R.drawable.ic_alert,
-                tint = Palette.Accent,
+                tint = Palette.Amber,
                 action = { TextButton(onClick = onOpenServers) { Text(stringResource(R.string.key_add)) } },
             )
         }
@@ -246,7 +276,7 @@ fun HomeScreen(
                 formatCompact(summary.blocked),
                 stringResource(R.string.mon_blocked),
                 Modifier.weight(1f),
-                valueColor = Palette.Accent,
+                valueColor = Palette.Blocked,
             )
             StatBlock(stringResource(R.string.mon_ms, summary.avgLatencyMs), stringResource(R.string.stat_avg), Modifier.weight(1f))
         }
@@ -269,31 +299,9 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .drawWithCache {
-                // Soft light behind the logo while protected. The gradient depends on the size only;
-                // the fade is applied as alpha when drawing.
-                val center = Offset(size.width / 2f, 0f)
-                val radius = size.width * 0.65f
-                val light = Brush.radialGradient(
-                    colors = listOf(Palette.Accent.copy(alpha = 0.22f), Color.Transparent),
-                    center = center,
-                    radius = radius,
-                )
-                onDrawBehind {
-                    if (glow > 0f) drawCircle(brush = light, radius = radius, center = center, alpha = glow)
-                }
-            }
             .padding(start = side, end = side, top = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Image(
-            remember { AppLogo.get(context) },
-            contentDescription = null,
-            modifier = Modifier
-                .size(44.dp)
-                .align(Alignment.CenterHorizontally),
-        )
-
         AnimatedVisibility(visible = crashReport != null, enter = Motion.expandIn, exit = Motion.collapseOut) {
             CrashCard(
                 report = shownReport,
@@ -325,23 +333,33 @@ fun HomeScreen(
     }
 }
 
+// Names of the trackers blocked last, newest first. Apps cut off by the firewall are left out:
+// their domains are not trackers.
+private fun latestCaught(): List<String> = QueryLog.snapshot().asSequence()
+    .filter { it.status == QueryStatus.BLOCKED && !it.byFirewall }
+    .map { caughtLabel(it.domain) }
+    .distinct()
+    .take(CAUGHT_SLOTS)
+    .toList()
+
+// True during a break from blocking; turns false by itself when the break is over
 @Composable
-private fun StatusCard(
-    running: Boolean,
-    providerName: String,
-    http3: Boolean,
-    enabled: Boolean,
-    onToggle: () -> Unit,
-    onOpenServers: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .appCard()
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+internal fun rememberPaused(): Boolean {
+    val until by Pause.until.collectAsStateWithLifecycle()
+    val paused by produceState(Pause.isActive(), until) {
+        value = Pause.isActive()
+        while (value) {
+            delay(Pause.remaining().coerceIn(200L, 60_000L))
+            value = Pause.isActive()
+        }
+    }
+    return paused
+}
+
+// Whether the phone is protected and through which server; tapping it opens the server list
+@Composable
+private fun StatusHeader(running: Boolean, text: String, onOpenServers: () -> Unit) {
+    Column {
         AnimatedContent(
             targetState = running,
             transitionSpec = { fadeIn(Motion.enterFade) togetherWith fadeOut(Motion.exitFade) },
@@ -350,96 +368,118 @@ private fun StatusCard(
             Text(
                 stringResource(if (on) R.string.home_protected else R.string.home_unprotected),
                 color = Palette.Fg,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.3).sp,
-                textAlign = TextAlign.Center,
+                fontFamily = DisplayFont,
+                fontSize = 30.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.035).em,
             )
         }
-        // Tapping the server opens the server list in Settings
-        val dot by animateColorAsState(if (running) Palette.Accent else Palette.Track, Motion.color, label = "dot")
+        val dot by animateColorAsState(if (running) Palette.Amber else Palette.Track, Motion.color, label = "dot")
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClickLabel = stringResource(R.string.change_server), onClick = onOpenServers)
-                .heightIn(min = 40.dp)
-                .padding(start = 10.dp, end = 4.dp),
+                .heightIn(min = 40.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(7.dp)
+                    .size(8.dp)
                     .clip(CircleShape)
                     .drawBehind { drawRect(dot) }
             )
-            Spacer(Modifier.width(8.dp))
-            val via = stringResource(R.string.home_via, providerName) + if (http3) " · HTTP/3" else ""
+            Spacer(Modifier.width(9.dp))
             Text(
-                if (running) via else stringResource(R.string.home_off_desc),
+                text,
                 color = Palette.Fg2,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(2.dp))
             Chevron(Modifier.size(16.dp))
         }
-        Spacer(Modifier.height(8.dp))
-        PowerToggle(on = running, enabled = enabled, onToggle = onToggle)
     }
 }
 
-// The big ON / OFF switch; the white knob slides across. The animated color and position are
-// read only when drawing and placing, so the animation does not recompose the switch every frame.
+// Buttons under the stone: connect, or a break from blocking and disconnect
 @Composable
-private fun PowerToggle(on: Boolean, enabled: Boolean, onToggle: () -> Unit) {
-    val track by animateColorAsState(if (on) Palette.Accent else Palette.Track, Motion.color, label = "track")
-    val knob by animateDpAsState(if (on) 70.dp else 0.dp, tween(320, easing = Motion.Emphasized), label = "knob")
-    // The track turns white when on, so the knob turns dark to stay visible
-    val knobColor by animateColorAsState(if (on) Palette.AccentInk else Color.White, Motion.color, label = "knobColor")
-    val description = stringResource(if (on) R.string.disconnect else R.string.connect)
-    Box(
-        modifier = Modifier
-            .size(width = 120.dp, height = 50.dp)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.5f }
-            .clip(RoundedCornerShape(25.dp))
-            .drawBehind { drawRect(track) }
-            .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
-            .semantics { contentDescription = description }
-            .padding(5.dp),
-    ) {
-        Text(
-            stringResource(if (on) R.string.toggle_on else R.string.toggle_off),
-            color = if (on) Palette.AccentInk else Palette.Fg2,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.6.sp,
-            modifier = Modifier
-                .align(if (on) Alignment.CenterStart else Alignment.CenterEnd)
-                .padding(horizontal = 12.dp),
-        )
-        Box(
-            modifier = Modifier
-                .offset { IntOffset(knob.roundToPx(), 0) }
-                .size(40.dp)
-                .clip(CircleShape)
-                .drawBehind { drawRect(knobColor) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(Modifier.size(14.dp)) {
-                val stroke = 1.6.dp.toPx()
-                KnobLines.forEach { fraction ->
-                    drawLine(
-                        color = Palette.Fg3,
-                        start = Offset(size.width * fraction, size.height * 0.21f),
-                        end = Offset(size.width * fraction, size.height * 0.79f),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round,
-                    )
+private fun StoneActions(running: Boolean, paused: Boolean, canPause: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(16.dp)
+    if (!running) {
+        Button(onClick = onToggle, enabled = enabled, shape = shape, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(stringResource(R.string.connect), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        return
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AnimatedVisibility(visible = paused, enter = Motion.expandIn, exit = Motion.collapseOut) {
+            // Keeps its text while it animates out
+            val end = rememberLast(if (paused) Pause.endTime(context) else null).orEmpty()
+            Text(
+                stringResource(R.string.paused_until, end),
+                color = Palette.Fg,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(Palette.AmberSoft)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (paused) {
+                Button(onClick = Pause::stop, shape = shape, modifier = Modifier.weight(1f).height(48.dp)) {
+                    Text(stringResource(R.string.resume), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            } else if (canPause) {
+                Box(Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { menu = true }, shape = shape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Icon(painterResource(R.drawable.ic_pause), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.pause), maxLines = 1)
+                    }
+                    PauseMenu(expanded = menu, onDismiss = { menu = false })
                 }
             }
+            OutlinedButton(
+                onClick = onToggle,
+                enabled = enabled,
+                shape = shape,
+                modifier = Modifier.weight(1f).height(48.dp),
+            ) {
+                Text(stringResource(R.string.disconnect), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PauseMenu(expanded: Boolean, onDismiss: () -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.widthIn(max = 260.dp).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 8.dp)) {
+            Text(stringResource(R.string.pause_title), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.pause_text), color = Palette.Fg2, fontSize = 13.sp, lineHeight = 18.sp)
+        }
+        Pause.Minutes.forEach { minutes ->
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        if (minutes < 60) stringResource(R.string.pause_minutes, minutes) else stringResource(R.string.pause_hour),
+                        fontSize = 15.sp,
+                    )
+                },
+                onClick = {
+                    onDismiss()
+                    Pause.start(minutes)
+                },
+            )
         }
     }
 }
@@ -472,8 +512,24 @@ private fun PrivateDnsWarning(privateDnsHost: String?, prefs: Prefs) {
 @Composable
 fun StatBlock(value: String, label: String, modifier: Modifier = Modifier, valueColor: Color = Palette.Fg) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(value, color = valueColor, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-        Text(label, color = Palette.Fg2, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            value,
+            color = valueColor,
+            fontFamily = DisplayFont,
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.03).em,
+            maxLines = 1,
+        )
+        // Long labels get a little smaller on narrow phones instead of being cut
+        Text(
+            label,
+            color = Palette.Fg2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+        )
     }
 }
 
@@ -483,9 +539,9 @@ private fun ChartSection(chart: Chart, period: StatsPeriod, height: Dp, onPeriod
         Row(verticalAlignment = Alignment.CenterVertically) {
             PeriodChip(period, onPeriod)
             Spacer(Modifier.weight(1f))
-            LegendItem(stringResource(R.string.stat_requests), Palette.Accent)
+            LegendItem(stringResource(R.string.stat_requests), Palette.Bar)
             Spacer(Modifier.width(14.dp))
-            LegendItem(stringResource(R.string.mon_blocked), Palette.Blocked)
+            LegendItem(stringResource(R.string.mon_blocked), Palette.Amber)
         }
         Box(
             Modifier
@@ -541,11 +597,12 @@ private fun LegendItem(label: String, color: Color) {
     }
 }
 
-// One bar per hour or day: requests in the accent color with the blocked part at the bottom.
+// One bar per hour or day: requests with the blocked part, in amber, at the bottom.
 // Empty slots show a short stub, so a mostly empty day reads as empty instead of broken.
 @Composable
 private fun TrafficChart(bars: List<Bar>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
+    val labelStyle = chartLabelStyle(Palette.Fg3)
     // Scale, grid and grid labels are worked out when the bars or the size change, not every frame
     Spacer(
         modifier.drawWithCache {
@@ -571,7 +628,7 @@ private fun TrafficChart(bars: List<Bar>, modifier: Modifier = Modifier) {
                 // The same constraints drawText() would use for a label at this spot
                 val label = measurer.measure(
                     text = formatCompact(value),
-                    style = ChartLabelStyle,
+                    style = labelStyle,
                     constraints = Constraints(
                         maxWidth = ceil(size.width).roundToInt().coerceAtLeast(0),
                         maxHeight = ceil(size.height - labelTop).roundToInt().coerceAtLeast(0),
@@ -603,7 +660,7 @@ private fun TrafficChart(bars: List<Bar>, modifier: Modifier = Modifier) {
                     val current = index == n - 1
                     val h = height(bar.total).coerceAtLeast(minBar)
                     drawRoundRect(
-                        if (current) Palette.Accent else Palette.Accent.copy(alpha = 0.6f),
+                        if (current) Palette.Accent else Palette.Bar,
                         Offset(x, base - h),
                         Size(barWidth, h),
                         radius,
@@ -611,9 +668,9 @@ private fun TrafficChart(bars: List<Bar>, modifier: Modifier = Modifier) {
                     if (bar.blocked > 0) {
                         val hb = height(bar.blocked).coerceIn(minBlocked, h)
                         if (hb >= h - radius.x) {
-                            drawRoundRect(Palette.Blocked, Offset(x, base - hb), Size(barWidth, hb), radius)
+                            drawRoundRect(Palette.Amber, Offset(x, base - hb), Size(barWidth, hb), radius)
                         } else {
-                            drawRect(Palette.Blocked, Offset(x, base - hb), Size(barWidth, hb))
+                            drawRect(Palette.Amber, Offset(x, base - hb), Size(barWidth, hb))
                         }
                     }
                 }
@@ -714,22 +771,22 @@ private fun BlocklistCard(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(if (idle) Palette.Track else Palette.Accent),
+                .background(if (idle) Palette.Line else Palette.Amber),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painterResource(R.drawable.ic_privacy),
                 contentDescription = null,
-                tint = if (idle) Palette.Fg2 else Palette.AccentInk,
+                tint = if (idle) Palette.Fg2 else Palette.OnAmber,
                 modifier = Modifier.size(22.dp),
             )
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.blocklist_title), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.blocklist_title), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 subtitle,
-                color = if (error != null) Palette.Blocked else Palette.Fg2,
+                color = if (error != null) Palette.Bad else Palette.Fg2,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
                 maxLines = 3,
@@ -752,7 +809,7 @@ private fun BlocklistCard(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.downloading), fontSize = 13.sp, maxLines = 1)
                 } else {
-                    Text(stringResource(R.string.turn_on), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                    Text(stringResource(R.string.turn_on), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                 }
             }
         }

@@ -48,8 +48,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import java.text.NumberFormat
 import java.util.Locale
 
-val CachedColor = Color(0xFF7FD1AE)
-val WarningColor = Color(0xFFFFB86B)
+val CachedColor get() = Palette.Good
+val WarningColor get() = Palette.Warn
 
 // The 512 px logo, decoded once while the screens are in use. Home shows it each time the tab
 // opens, and decoding it there would cost the main thread a frame.
@@ -228,7 +228,7 @@ fun PeriodChip(period: StatsPeriod, onChange: (StatsPeriod) -> Unit) {
             .padding(start = 14.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(period.label), color = Palette.Fg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(period.label), color = Palette.Fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(4.dp))
         Icon(painterResource(R.drawable.ic_expand), contentDescription = null, tint = Palette.Fg2, modifier = Modifier.size(16.dp))
     }

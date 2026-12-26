@@ -16,6 +16,8 @@ class QueryEntry(
     val latencyMs: Int,
     // App that asked (Android 10+), -1 when Android does not say
     val uid: Int,
+    // Blocked because the app itself is cut off, not because of a list
+    val byFirewall: Boolean = false,
 )
 
 // In-memory only: nothing is written to disk or sent anywhere. StatsStore keeps hourly
@@ -38,12 +40,12 @@ object QueryLog {
         delay(1000)
     }
 
-    fun add(question: DnsMessage.Question?, status: QueryStatus, latencyMs: Int, uid: Int) {
+    fun add(question: DnsMessage.Question?, status: QueryStatus, latencyMs: Int, uid: Int, byFirewall: Boolean = false) {
         if (question == null) return
         val time = System.currentTimeMillis()
         synchronized(this) {
             if (entries.size >= MAX_ENTRIES) entries.removeFirst()
-            entries.addLast(QueryEntry(nextId++, time, question.name.ifEmpty { "." }, question.type, status, latencyMs, uid))
+            entries.addLast(QueryEntry(nextId++, time, question.name.ifEmpty { "." }, question.type, status, latencyMs, uid, byFirewall))
             version.value++
         }
         // Hourly numbers for the charts; outside the lock above, as it takes a lock of its own

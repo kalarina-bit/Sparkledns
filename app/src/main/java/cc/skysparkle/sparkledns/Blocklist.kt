@@ -29,6 +29,10 @@ import java.util.concurrent.TimeUnit
 // A switched-off list keeps its file, so switching it on again needs no download
 data class RemoteList(val url: String, val count: Int, val updated: Long, val enabled: Boolean = true)
 
+// Why a domain is blocked: the rule that matched (the domain itself or a parent of it), whether the
+// user added it, and the downloaded lists that have it
+class BlockReason(val rule: String, val own: Boolean, val lists: List<String>)
+
 // Blocks a domain together with all its subdomains. Changes apply instantly, no reconnect needed.
 // Domains are kept as sorted 64-bit hashes in files that are memory-mapped, not read into the heap:
 // lists with millions of entries cost page cache, not app memory, so low-end phones cope too.
@@ -45,6 +49,10 @@ object Blocklist {
 
     private val _custom = MutableStateFlow<List<String>>(emptyList())
     val custom: StateFlow<List<String>> = _custom
+
+    // Exceptions: domains that are never blocked, whatever the lists say
+    private val _allowed = MutableStateFlow<List<String>>(emptyList())
+    val allowed: StateFlow<List<String>> = _allowed
 
     private val _lists = MutableStateFlow<List<RemoteList>>(emptyList())
     val lists: StateFlow<List<RemoteList>> = _lists
@@ -67,13 +75,36 @@ object Blocklist {
 
     @Volatile
     private var customHashes = LongArray(0)
+
+    @Volatile
+    private var allowedHashes = LongArray(0)
     private var loaded = false
 
     // False until the saved lists have been read at start-up
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready
 
-    fun isBlocked(name: String): Boolean = _enabled.value && isBlockedIn(name, listHashes, customHashes)
+    fun isBlocked(name: String): Boolean =
+        _enabled.value && !Pause.isActive() && isBlockedIn(name, listHashes, customHashes, allowedHashes)
+
+    // Looks the domain up in every list that is switched on; reads their files, so not for the main
+    // thread. Null when nothing blocks it now, for example after an update of the lists.
+    fun reasonFor(context: Context, name: String): BlockReason? {
+        val store = BlocklistStore(context)
+        val active = synchronized(lock) {
+            ensureLoaded(store)
+            _lists.value.filter { it.enabled }.map { it.url to store.loadListHashes(it.url) }
+        }
+        val domain = name.lowercase().take(nameEnd(name))
+        val own = customHashes
+        forEachLevel(domain) { start ->
+            val hash = DomainHash.of(domain, start)
+            val byUser = own.binarySearch(hash) >= 0
+            val found = active.filter { (_, hashes) -> hashes.containsSorted(hash) }.map { it.first }
+            if (byUser || found.isNotEmpty()) return BlockReason(domain.substring(start), byUser, found)
+        }
+        return null
+    }
 
     // Reads the saved lists unless something did already, such as the background update job
     fun ensureLoaded(context: Context) {
@@ -85,25 +116,53 @@ object Blocklist {
         _enabled.value = value
     }
 
-    fun addCustom(context: Context, input: String): Boolean = synchronized(lock) {
-        val domain = BlocklistParser.normalize(input) ?: return false
-        val store = BlocklistStore(context)
-        ensureLoaded(store)
-        val updated = (_custom.value + domain).distinct().sorted()
-        store.saveCustom(updated)
-        _custom.value = updated
-        updateCustomHashes()
-        true
+    // Blocking a domain drops an exception for the same domain, and the other way round
+    fun addCustom(context: Context, input: String): Boolean = editDomains(context, input) { store, domain ->
+        setCustom(store, (_custom.value + domain).distinct().sorted())
+        if (domain in _allowed.value) setAllowed(store, _allowed.value - domain)
     }
 
     fun removeCustom(context: Context, domain: String) = synchronized(lock) {
         val store = BlocklistStore(context)
         ensureLoaded(store)
-        val updated = _custom.value - domain
-        store.saveCustom(updated)
-        _custom.value = updated
-        updateCustomHashes()
+        setCustom(store, _custom.value - domain)
     }
+
+    fun addAllowed(context: Context, input: String): Boolean = editDomains(context, input) { store, domain ->
+        setAllowed(store, (_allowed.value + domain).distinct().sorted())
+        if (domain in _custom.value) setCustom(store, _custom.value - domain)
+    }
+
+    fun removeAllowed(context: Context, domain: String) = synchronized(lock) {
+        val store = BlocklistStore(context)
+        ensureLoaded(store)
+        setAllowed(store, _allowed.value - domain)
+    }
+
+    // False when [input] is not a domain
+    private inline fun editDomains(context: Context, input: String, edit: (BlocklistStore, String) -> Unit): Boolean =
+        synchronized(lock) {
+            val domain = BlocklistParser.normalize(input) ?: return false
+            val store = BlocklistStore(context)
+            ensureLoaded(store)
+            edit(store, domain)
+            true
+        }
+
+    private fun setCustom(store: BlocklistStore, domains: List<String>) {
+        store.saveCustom(domains)
+        _custom.value = domains
+        customHashes = hashesOf(domains)
+        _total.value = unionSize(listHashes, customHashes)
+    }
+
+    private fun setAllowed(store: BlocklistStore, domains: List<String>) {
+        store.saveAllowed(domains)
+        _allowed.value = domains
+        allowedHashes = hashesOf(domains)
+    }
+
+    private fun hashesOf(domains: List<String>) = LongArray(domains.size) { DomainHash.of(domains[it]) }.sortUnique()
 
     fun removeList(context: Context, url: String) = synchronized(lock) {
         val store = BlocklistStore(context)
@@ -217,9 +276,10 @@ object Blocklist {
     private fun load(store: BlocklistStore) {
         _enabled.value = store.enabled
         _custom.value = store.loadCustom()
+        _allowed.value = store.loadAllowed()
         _lists.value = store.loadLists()
-        val custom = _custom.value
-        customHashes = LongArray(custom.size) { DomainHash.of(custom[it]) }.sortUnique()
+        customHashes = hashesOf(_custom.value)
+        allowedHashes = hashesOf(_allowed.value)
         reloadListHashes(store)
         loaded = true
         _ready.value = true
@@ -234,27 +294,41 @@ object Blocklist {
         }
         _total.value = unionSize(listHashes, customHashes)
     }
+}
 
-    private fun updateCustomHashes() {
-        val custom = _custom.value
-        customHashes = LongArray(custom.size) { DomainHash.of(custom[it]) }.sortUnique()
-        _total.value = unionSize(listHashes, customHashes)
+// Calls [action] with the start of the name itself, then of each of its parent domains
+private inline fun forEachLevel(name: String, end: Int = name.length, action: (Int) -> Unit) {
+    var start = 0
+    while (true) {
+        action(start)
+        val dot = name.indexOf('.', start)
+        if (dot < 0 || dot >= end) return
+        start = dot + 1
     }
 }
 
-// True when the name or one of its parent domains is in either sorted hash set. Runs for every
-// query, so trailing dots are skipped by index rather than trimmed off a copy of the name.
-internal fun isBlockedIn(name: String, lists: LongBuffer, custom: LongArray): Boolean {
+// The user's own domains decide first, the closest one to the name winning: an exception for
+// example.com does not free ads.example.com when that one is blocked by hand. Then the lists.
+// Runs for every query, so trailing dots are skipped by index rather than trimmed off a copy.
+internal fun isBlockedIn(name: String, lists: LongBuffer, custom: LongArray, allowed: LongArray = LongArray(0)): Boolean {
     if (lists.limit() == 0 && custom.isEmpty()) return false
     val end = nameEnd(name)
-    var start = 0
-    while (true) {
-        val hash = DomainHash.of(name, start, end)
-        if (lists.containsSorted(hash) || custom.binarySearch(hash) >= 0) return true
-        val dot = name.indexOf('.', start)
-        if (dot < 0 || dot >= end) return false
-        start = dot + 1
+    if (allowed.isEmpty()) {
+        forEachLevel(name, end) { start ->
+            val hash = DomainHash.of(name, start, end)
+            if (lists.containsSorted(hash) || custom.binarySearch(hash) >= 0) return true
+        }
+        return false
     }
+    forEachLevel(name, end) { start ->
+        val hash = DomainHash.of(name, start, end)
+        if (custom.binarySearch(hash) >= 0) return true
+        if (allowed.binarySearch(hash) >= 0) return false
+    }
+    forEachLevel(name, end) { start ->
+        if (lists.containsSorted(DomainHash.of(name, start, end))) return true
+    }
+    return false
 }
 
 // Length of the name without trailing dots
@@ -387,15 +461,21 @@ private class BlocklistStore(context: Context) {
         get() = sp.getBoolean("enabled", true)
         set(value) = sp.edit().putBoolean("enabled", value).apply()
 
-    fun loadCustom(): List<String> {
-        val file = File(dir, "custom.txt")
+    fun loadCustom(): List<String> = loadDomains("custom.txt")
+    fun saveCustom(domains: List<String>) = saveDomains("custom.txt", domains)
+
+    fun loadAllowed(): List<String> = loadDomains("allowed.txt")
+    fun saveAllowed(domains: List<String>) = saveDomains("allowed.txt", domains)
+
+    private fun loadDomains(name: String): List<String> {
+        val file = File(dir, name)
         return if (file.exists()) file.readLines().map { it.trim() }.filter { it.isNotEmpty() } else emptyList()
     }
 
-    fun saveCustom(domains: List<String>) {
-        val tmp = File(dir, "custom.txt.tmp")
+    private fun saveDomains(name: String, domains: List<String>) {
+        val tmp = File(dir, "$name.tmp")
         tmp.writeText(domains.joinToString("\n"))
-        if (!tmp.renameTo(File(dir, "custom.txt"))) throw IOException("Cannot save domains")
+        if (!tmp.renameTo(File(dir, name))) throw IOException("Cannot save domains")
     }
 
     fun loadLists(): List<RemoteList> {

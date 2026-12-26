@@ -10,6 +10,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Only for the Alata library
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.kalarina-bit.alata-android") }
+        }
     }
 }
 rootProject.name = "SkysparkleDNS"

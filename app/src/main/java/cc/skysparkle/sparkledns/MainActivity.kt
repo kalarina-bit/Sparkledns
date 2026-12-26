@@ -2,6 +2,7 @@ package cc.skysparkle.sparkledns
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
@@ -11,8 +12,10 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,12 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -57,17 +59,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppLogo.preload(this)
+        StoneArt.preload(this)
         // Opened by the browser at the end of the Skysparkle sign-in (not again after rotation)
         if (savedInstanceState == null) {
             handleSignIn(intent)
             RatePrompt.countLaunch(this)
         }
+        AppTheme.current.value = Prefs(this).theme
         enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme = AppColors) {
-                // There is no Surface at the root, so text and icons without an explicit color
-                // would fall back to black and disappear on the dark background
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            val theme by AppTheme.current.collectAsStateWithLifecycle()
+            val dark = theme.isDark(isSystemInDarkTheme())
+            // Icons of the status and navigation bars follow the theme of the app, not of the system
+            LaunchedEffect(dark) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            SkysparkleTheme(dark) {
+                StoreGate {
                     // First launch: the guide explains the access key before the app opens
                     var onboarded by rememberSaveable { mutableStateOf(Prefs(this@MainActivity).onboardingDone) }
                     if (onboarded) {

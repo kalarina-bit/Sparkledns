@@ -29,6 +29,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SkysparkleDNS">
 
+        <!-- The app runs the check of the Alata library itself (Store.kt) and shows its own page -->
+        <meta-data
+            android:name="cc.skysparkle.alata.auto"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
