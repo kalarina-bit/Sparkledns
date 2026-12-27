@@ -1,7 +1,5 @@
 <p>Apsaugokite savo DNS užklausas šifruotu DNS-over-HTTPS, o likęs interneto srautas tegul eina įprastu ryšiu. Skysparkle DNS leidžia valdyti DNS, nenukreipiant viso įrenginio per VPN serverį.</p>
 
-<p>Skysparkle DNS veikia tik įdiegta per programėlių parduotuvę „Alata“: https://alata.skysparkle.cc/g/skysparkle-dns-private-doh. Kopija iš kito šaltinio paprašys įdiegti programėlę iš „Alata“.</p>
-
 <ul>
 <li>Siųskite DNS užklausas pasirinktam DoH serveriui pagal RFC 8484.</li>
 <li>Prieš jungdamiesi patikrinkite serverio protokolą ir delsą.</li>

@@ -19,7 +19,7 @@ title: "[Bug] "
 **Environment**
 
 - App version:
-- Alata version (1.5.0 and later):
+- Installed from: GitHub / F-Droid / Google Play
 - Device and Android version:
 - DoH server in use:
 - Network: Wi-Fi / mobile data

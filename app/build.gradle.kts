@@ -85,8 +85,6 @@ dependencies {
     // Shizuku (Apache-2.0): shell rights for the firewall without root
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
-    // Alata (MIT): the app opens only when the Alata store has installed it
-    implementation(libs.alata.sdk)
 
     // Debug builds only, never part of a release
     debugImplementation(libs.leakcanary.android)

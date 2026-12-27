@@ -1,4 +1,3 @@
-• Svarbu: nuo šios versijos programėlė atsidaro tik įdiegta per parduotuvę „Alata“ (alata.skysparkle.cc). Kopijos iš kitų parduotuvių nebeveikia
 • Naujas dizainas, šviesus ir tamsus: gintaras, kuriame įstringa sekikliai
 • Visada leidžiami: domenai, kurie niekada neblokuojami
 • Blokavimo pauzė 5, 15 arba 60 minučių

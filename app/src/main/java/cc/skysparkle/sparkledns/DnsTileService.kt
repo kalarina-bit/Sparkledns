@@ -54,8 +54,8 @@ class DnsTileService : TileService() {
         if (!running) {
             val provider = Prefs(this).resolve()
             val urlValid = provider.url.toHttpUrlOrNull()?.isHttps == true
-            // VPN consent, a broken custom URL or a missing store can only be handled in the app
-            if (VpnService.prepare(this) != null || !urlValid || !Store.allows(this)) {
+            // VPN consent or a broken custom URL can only be handled in the app
+            if (VpnService.prepare(this) != null || !urlValid) {
                 openApp()
                 return
             }

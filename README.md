@@ -30,9 +30,7 @@
 
 ## Install
 
-Install [Alata](https://alata.skysparkle.cc), then open [Skysparkle DNS](https://alata.skysparkle.cc/g/skysparkle-dns-private-doh) in it.
-
-Since version 1.5.0, copies from F-Droid, GitHub or a sideloaded APK open only a page that leads to Alata. The Google Play version will work without Alata.
+Get Skysparkle DNS from [Alata](https://alata.skysparkle.cc/g/skysparkle-dns-private-doh), [F-Droid](https://f-droid.org/packages/cc.skysparkle.sparkledns) or [GitHub releases](https://github.com/kalarina-bit/Sparkledns/releases/latest).
 
 ## Features
 

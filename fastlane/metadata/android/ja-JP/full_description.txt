@@ -1,7 +1,5 @@
 <p>暗号化されたDNS-over-HTTPSでDNSリクエストを保護し、その他のインターネット通信は通常の接続のまま。Skysparkle DNSなら、端末全体をVPNサーバー経由にすることなくDNSをコントロールできます。</p>
 
-<p>Skysparkle DNSは、アプリストアAlataからインストールした場合のみ動作します：https://alata.skysparkle.cc/g/skysparkle-dns-private-doh。他の入手元のアプリでは、Alataからのインストールをお願いする画面が表示されます。</p>
-
 <ul>
 <li>選んだDoHサーバーへRFC 8484でDNSクエリを送信。</li>
 <li>接続前にサーバーのプロトコルと遅延を確認。</li>

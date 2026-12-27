@@ -247,16 +247,4 @@
     <string name="backup_title">Запасной сервер</string>
     <string name="backup_desc">Отвечает, когда основной молчит</string>
     <string name="backup_note">Если основной сервер не работает или молчит 2,5 секунды, запрос уходит на этот. Пока основной отвечает, запасной ничего не видит.</string>
-    <string name="store_title">Skysparkle DNS работает с Alata</string>
-    <string name="store_missing">Установите магазин Alata и скачайте Skysparkle DNS через него.</string>
-    <string name="store_not_genuine">Alata на этом устройстве неофициальная. Скачайте её с сайта Alata.</string>
-    <string name="store_not_from">Эта копия установлена не через Alata. Удалите её и установите Skysparkle DNS из Alata.</string>
-    <string name="store_not_listed">Сейчас Skysparkle DNS нет в каталоге Alata. Попробуйте позже.</string>
-    <string name="store_offline">Для первой проверки нужен интернет. Подключитесь и повторите.</string>
-    <string name="store_alert">Эта копия установлена не через Alata. Откройте Skysparkle DNS, там написано, что делать.</string>
-    <string name="store_get">Скачать Alata</string>
-    <string name="store_open">Открыть Alata</string>
-    <string name="store_retry">Проверить снова</string>
-    <string name="store_page">Страница Skysparkle DNS</string>
-    <string name="store_open_page">Открыть в Alata</string>
 </resources>

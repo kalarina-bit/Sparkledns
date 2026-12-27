@@ -144,13 +144,6 @@ class DohVpnService : VpnService() {
     }
 
     private fun startSession() {
-        // Always-on VPN and start on boot come here without the app being opened
-        if (!Store.allows(this)) {
-            stopSession()
-            showAlert(R.string.alert_bad_url_title, R.string.store_alert)
-            stopSelf()
-            return
-        }
         val prefs = Prefs(this)
         val provider = prefs.resolve()
         val excluded = prefs.excludedApps

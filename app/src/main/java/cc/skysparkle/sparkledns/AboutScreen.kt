@@ -82,10 +82,6 @@ private val Frameworks = listOf(
     OpenSourceItem("Geologica", "The Geologisk Project Authors", OFL, OFL_URL, "https://github.com/monokromskriftforlag/geologisk"),
     OpenSourceItem("Onest", "The Onest Project Authors", OFL, OFL_URL, "https://github.com/googlefonts/onest"),
     OpenSourceItem(
-        "Alata SDK", "Skysparkle", "MIT License",
-        "https://github.com/kalarina-bit/alata-android/blob/main/sdk/LICENSE", "https://github.com/kalarina-bit/alata-android/tree/main/sdk",
-    ),
-    OpenSourceItem(
         "Android HttpEngine (Cronet)", "The Chromium Authors", "BSD 3-Clause",
         "https://chromium.googlesource.com/chromium/src/+/main/LICENSE", "https://developer.android.com/reference/android/net/http/HttpEngine",
     ),

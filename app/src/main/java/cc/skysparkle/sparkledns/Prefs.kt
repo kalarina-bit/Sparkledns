@@ -84,11 +84,6 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_PRIVATE_DNS, null) ?: ""
         set(value) = sp.edit().putString(KEY_PRIVATE_DNS, value).apply()
 
-    // Alata has confirmed that it installed this copy
-    var storeConfirmed: Boolean
-        get() = sp.getBoolean(KEY_STORE, false)
-        set(value) = sp.edit().putBoolean(KEY_STORE, value).apply()
-
     var theme: AppTheme
         get() = AppTheme.entries.firstOrNull { it.name == sp.getString(KEY_THEME, null) } ?: AppTheme.SYSTEM
         set(value) = sp.edit().putString(KEY_THEME, value.name).apply()
@@ -134,7 +129,6 @@ class Prefs(context: Context) {
         const val KEY_SHIZUKU_BLOCKED = "firewall_shizuku_blocked"
         const val KEY_FW_BOOT = "firewall_boot"
         const val KEY_START_ON_BOOT = "start_on_boot"
-        const val KEY_STORE = "store_confirmed"
         const val KEY_THEME = "theme"
         const val KEY_BACKUP = "backup_provider"
     }

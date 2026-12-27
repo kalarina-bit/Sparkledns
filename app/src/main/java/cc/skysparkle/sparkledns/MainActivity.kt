@@ -76,17 +76,15 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             SkysparkleTheme(dark) {
-                StoreGate {
-                    // First launch: the guide explains the access key before the app opens
-                    var onboarded by rememberSaveable { mutableStateOf(Prefs(this@MainActivity).onboardingDone) }
-                    if (onboarded) {
-                        AppShell()
-                        RatePromptHost()
-                    } else {
-                        OnboardingScreen(onDone = { onboarded = true })
-                    }
-                    SignInPageHost()
+                // First launch: the guide explains the access key before the app opens
+                var onboarded by rememberSaveable { mutableStateOf(Prefs(this@MainActivity).onboardingDone) }
+                if (onboarded) {
+                    AppShell()
+                    RatePromptHost()
+                } else {
+                    OnboardingScreen(onDone = { onboarded = true })
                 }
+                SignInPageHost()
             }
         }
     }

@@ -248,16 +248,4 @@
     <string name="backup_title">Backup server</string>
     <string name="backup_desc">Answers when the main server does not</string>
     <string name="backup_note">If the main server fails or stays silent for 2.5 seconds, the lookup goes to this server. While the main one works, the backup sees nothing.</string>
-    <string name="store_title">Skysparkle DNS works with Alata</string>
-    <string name="store_missing">Install the Alata app store, then get Skysparkle DNS from it.</string>
-    <string name="store_not_genuine">The Alata on this device is not the official one. Get it from the Alata site.</string>
-    <string name="store_not_from">This copy was not installed through Alata. Remove it and install Skysparkle DNS from Alata.</string>
-    <string name="store_not_listed">Alata does not have Skysparkle DNS in its catalogue right now. Try again later.</string>
-    <string name="store_offline">The first check needs the internet. Connect and try again.</string>
-    <string name="store_alert">This copy was not installed through Alata. Open Skysparkle DNS to see what to do.</string>
-    <string name="store_get">Get Alata</string>
-    <string name="store_open">Open Alata</string>
-    <string name="store_retry">Check again</string>
-    <string name="store_page">Skysparkle DNS page</string>
-    <string name="store_open_page">Open in Alata</string>
 </resources>

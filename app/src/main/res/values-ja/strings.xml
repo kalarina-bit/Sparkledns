@@ -247,16 +247,4 @@
     <string name="backup_title">予備サーバー</string>
     <string name="backup_desc">メインサーバーが応答しないときに使用</string>
     <string name="backup_note">メインサーバーが失敗するか2.5秒応答しない場合、問い合わせはこのサーバーに送られます。メインサーバーが動作している間、予備サーバーには何も送られません。</string>
-    <string name="store_title">Skysparkle DNSにはAlataが必要です</string>
-    <string name="store_missing">アプリストアAlataをインストールし、そこからSkysparkle DNSを入手してください。</string>
-    <string name="store_not_genuine">この端末のAlataは公式版ではありません。Alataのサイトから入手してください。</string>
-    <string name="store_not_from">このアプリはAlata経由でインストールされていません。削除してから、AlataでSkysparkle DNSをインストールしてください。</string>
-    <string name="store_not_listed">現在、AlataのカタログにSkysparkle DNSがありません。後でもう一度お試しください。</string>
-    <string name="store_offline">最初の確認にはインターネットが必要です。接続してもう一度お試しください。</string>
-    <string name="store_alert">このアプリはAlata経由でインストールされていません。Skysparkle DNSを開いて手順を確認してください。</string>
-    <string name="store_get">Alataを入手</string>
-    <string name="store_open">Alataを開く</string>
-    <string name="store_retry">再確認</string>
-    <string name="store_page">Skysparkle DNSのページ</string>
-    <string name="store_open_page">Alataで開く</string>
 </resources>

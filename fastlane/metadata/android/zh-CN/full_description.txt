@@ -1,7 +1,5 @@
 <p>使用加密的 DNS-over-HTTPS 保护你的 DNS 请求，其他网络流量仍走普通连接。Skysparkle DNS 让你掌控 DNS，而无需让整台设备经过 VPN 服务器。</p>
 
-<p>Skysparkle DNS 仅在通过应用商店 Alata 安装时可用：https://alata.skysparkle.cc/g/skysparkle-dns-private-doh。从其他来源安装的副本会提示你从 Alata 安装。</p>
-
 <ul>
 <li>按照 RFC 8484 将 DNS 查询发送到你选择的 DoH 服务器。</li>
 <li>连接前检查服务器的协议和延迟。</li>

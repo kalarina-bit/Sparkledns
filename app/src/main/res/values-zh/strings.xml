@@ -247,16 +247,4 @@
     <string name="backup_title">备用服务器</string>
     <string name="backup_desc">主服务器无响应时使用</string>
     <string name="backup_note">如果主服务器故障或 2.5 秒内没有响应，查询会发送到此服务器。主服务器正常时，备用服务器看不到任何内容。</string>
-    <string name="store_title">Skysparkle DNS 需要 Alata</string>
-    <string name="store_missing">请安装应用商店 Alata，然后从中获取 Skysparkle DNS。</string>
-    <string name="store_not_genuine">此设备上的 Alata 不是官方版本。请从 Alata 网站获取。</string>
-    <string name="store_not_from">此副本不是通过 Alata 安装的。请将其卸载，然后从 Alata 安装 Skysparkle DNS。</string>
-    <string name="store_not_listed">Alata 目录中目前没有 Skysparkle DNS。请稍后再试。</string>
-    <string name="store_offline">首次验证需要联网。请连接网络后重试。</string>
-    <string name="store_alert">此副本不是通过 Alata 安装的。打开 Skysparkle DNS 查看处理方法。</string>
-    <string name="store_get">获取 Alata</string>
-    <string name="store_open">打开 Alata</string>
-    <string name="store_retry">重新检查</string>
-    <string name="store_page">Skysparkle DNS 页面</string>
-    <string name="store_open_page">在 Alata 中打开</string>
 </resources>

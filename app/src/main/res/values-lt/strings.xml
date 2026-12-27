@@ -247,16 +247,4 @@
     <string name="backup_title">Atsarginis serveris</string>
     <string name="backup_desc">Atsako, kai pagrindinis tyli</string>
     <string name="backup_note">Jei pagrindinis serveris neveikia arba neatsako 2,5 sekundės, užklausa siunčiama šiam serveriui. Kol pagrindinis veikia, atsarginis nieko nemato.</string>
-    <string name="store_title">Skysparkle DNS veikia su Alata</string>
-    <string name="store_missing">Įdiekite programėlių parduotuvę Alata ir atsisiųskite Skysparkle DNS iš jos.</string>
-    <string name="store_not_genuine">Šiame įrenginyje esanti Alata nėra oficiali. Atsisiųskite ją iš Alata svetainės.</string>
-    <string name="store_not_from">Ši kopija įdiegta ne per Alata. Pašalinkite ją ir įdiekite Skysparkle DNS iš Alata.</string>
-    <string name="store_not_listed">Šiuo metu Skysparkle DNS nėra Alata kataloge. Bandykite vėliau.</string>
-    <string name="store_offline">Pirmajam patikrinimui reikia interneto. Prisijunkite ir bandykite dar kartą.</string>
-    <string name="store_alert">Ši kopija įdiegta ne per Alata. Atidarykite Skysparkle DNS ir pamatysite, ką daryti.</string>
-    <string name="store_get">Atsisiųsti Alata</string>
-    <string name="store_open">Atidaryti Alata</string>
-    <string name="store_retry">Tikrinti dar kartą</string>
-    <string name="store_page">Skysparkle DNS puslapis</string>
-    <string name="store_open_page">Atidaryti per Alata</string>
 </resources>

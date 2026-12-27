@@ -1,7 +1,5 @@
 <p>Protect your DNS requests with encrypted DNS-over-HTTPS, while your other internet traffic stays on its normal connection. Skysparkle DNS gives you control over DNS without routing your whole device through a VPN server.</p>
 
-<p>Skysparkle DNS works only when it is installed through the Alata app store: https://alata.skysparkle.cc/g/skysparkle-dns-private-doh. A copy from any other source asks you to install it from Alata.</p>
-
 <ul>
 <li>Send DNS queries to your chosen DoH server using RFC 8484.</li>
 <li>Check server protocol and latency before you connect.</li>

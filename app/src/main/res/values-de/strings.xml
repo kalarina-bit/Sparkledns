@@ -247,16 +247,4 @@
     <string name="backup_title">Ersatzserver</string>
     <string name="backup_desc">Falls der Hauptserver ausfällt</string>
     <string name="backup_note">Fällt der Hauptserver aus oder antwortet er 2,5 Sekunden nicht, geht die Anfrage an diesen Server. Solange der Hauptserver arbeitet, sieht der Ersatzserver nichts.</string>
-    <string name="store_title">Skysparkle DNS läuft mit Alata</string>
-    <string name="store_missing">Installiere den App-Store Alata und hole dir Skysparkle DNS von dort.</string>
-    <string name="store_not_genuine">Das Alata auf diesem Gerät ist nicht das offizielle. Lade es von der Alata-Website.</string>
-    <string name="store_not_from">Diese Kopie wurde nicht über Alata installiert. Entferne sie und installiere Skysparkle DNS aus Alata.</string>
-    <string name="store_not_listed">Skysparkle DNS ist gerade nicht im Katalog von Alata. Versuche es später noch einmal.</string>
-    <string name="store_offline">Die erste Prüfung braucht Internet. Verbinde dich und versuche es noch einmal.</string>
-    <string name="store_alert">Diese Kopie wurde nicht über Alata installiert. Öffne Skysparkle DNS, um zu sehen, was zu tun ist.</string>
-    <string name="store_get">Alata holen</string>
-    <string name="store_open">Alata öffnen</string>
-    <string name="store_retry">Erneut prüfen</string>
-    <string name="store_page">Seite von Skysparkle DNS</string>
-    <string name="store_open_page">In Alata öffnen</string>
 </resources>
