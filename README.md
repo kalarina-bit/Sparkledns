@@ -10,12 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kalarina-bit/Sparkledns/releases/latest"><img src="assets/badges/release.svg" alt="Latest release"></a>
-  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: GPL-3.0"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="https://alata.skysparkle.cc/badge/skysparkle-dns-private-doh.svg?type=version" alt="Version on Alata"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="https://alata.skysparkle.cc/badge/skysparkle-dns-private-doh.svg?type=downloads" alt="Downloads on Alata"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="https://alata.skysparkle.cc/badge/skysparkle-dns-private-doh.svg?type=rating" alt="Rating on Alata"></a>
 </p>
 
 <p align="center">
-  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_alata.png" height="60" alt="Get it on Alata"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_alata.png" height="52" align="middle" alt="Get it on Alata"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="35" align="middle" alt="Download for Windows"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="35" align="middle" alt="Download for Linux"></a>
 </p>
 
 <p align="center">
@@ -27,53 +30,24 @@
 
 ## Install
 
-Since version 1.5.0 the app opens only when it was installed through the [Alata](https://alata.skysparkle.cc) store:
+Install [Alata](https://alata.skysparkle.cc), then open [Skysparkle DNS](https://alata.skysparkle.cc/g/skysparkle-dns-private-doh) in it.
 
-1. Install Alata from [alata.skysparkle.cc](https://alata.skysparkle.cc).
-2. Open [Skysparkle DNS in Alata](https://alata.skysparkle.cc/g/skysparkle-dns-private-doh) and install it.
-
-A copy from F-Droid, Google Play, GitHub or a sideloaded APK shows a page that asks you to install the app from Alata. The app asks Alata on the same phone; without a network, a copy that was confirmed before still opens. Debug builds skip the check.
+Since version 1.5.0, copies from F-Droid, GitHub or a sideloaded APK open only a page that leads to Alata. The Google Play version will work without Alata.
 
 ## Features
 
-- **Encrypted DNS in one tap** — DoH (RFC 8484) to the server you choose, from the app or a Quick Settings tile. No root.
-- **Server test** — protocol and latency of each server; switch while connected.
+- **Encrypted DNS in one tap** — DoH to the server you choose, from the app or a Quick Settings tile. No root.
+- **Firewall** — cut chosen apps off the internet on Wi-Fi or mobile data; Shizuku or root keeps them blocked even while protection is off.
+- **Blocklists** — your own domains plus hosts, domain and AdBlock lists by URL (HaGeZi Pro, Pro++, TIF), updated by themselves.
 - **Trackers in amber** — the latest blocked domains get stuck in the stone on the home screen, which is also the switch.
-- **Blocklists** — your own domains plus hosts/domain/AdBlock lists by URL (HaGeZi Pro, Pro++, TIF), auto-updated, Wi-Fi only if you like.
-- **Always allowed** — domains no list can block, subdomains included.
-- **Pause** — stop blocking for 5, 15 or 60 minutes; DNS stays encrypted and blocking comes back by itself.
-- **Backup server** — answers when the main one fails or stays silent. Off until you choose one.
-- **Live query log** — which list blocked a request, filters, one-tap blocking, 24-hour and 7-day charts. Stays on your device.
-- **Per-app DNS** — chosen apps bypass the tunnel.
-- **Light and dark** — follows the system or your choice.
+- **Always allowed and pause** — domains no list can block, and a 5, 15 or 60-minute break from blocking.
+- **Live query log** — which list blocked a request, one-tap blocking, 24-hour and 7-day charts. Stays on your device.
+- **Servers** — test their speed, switch while connected, add a backup one. Chosen apps can bypass the tunnel.
 - **Private by design** — no analytics, no ads, no Google Play Services.
 
-## Windows and Linux
-
-The desktop app lives in its own repository: **[kalarina-bit/skysparkle-desktop](https://github.com/kalarina-bit/skysparkle-desktop)**.
-
-<p align="center">
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="52" alt="Download for Windows"></a>
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="52" alt="Download for Linux"></a>
-</p>
-
-## How it works on Android
+## How it works
 
 Skysparkle DNS uses Android's VPN interface to create a **local** tunnel that captures DNS traffic only. It is not a VPN service: there is no remote server and your IP address does not change.
-
-## Verify the APK
-
-Every official APK is signed with the same key:
-
-```sh
-apksigner verify --print-certs SkysparkleDNS-v<version>.apk
-```
-
-```
-42:F6:30:63:4B:D0:F8:7F:49:17:85:A8:84:87:70:E4:45:96:7B:36:F1:02:8E:FD:16:F8:F9:52:01:27:3A:29
-```
-
-On Android, use [AppVerifier](https://github.com/soupslurpr/AppVerifier) with app ID `cc.skysparkle.sparkledns`.
 
 ## Build
 
@@ -89,6 +63,23 @@ JDK 17+ and Android SDK 37:
 1. Bump `versionName` and `versionCode` in `app/build.gradle.kts` (`versionCode = major * 10000 + minor * 100 + patch`).
 2. Add `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`.
 3. Tag the commit as `v<versionName>` (e.g. `v1.0.9`) and upload the signed APK to Alata.
+
+</details>
+
+<details>
+<summary>Verify the APK</summary>
+
+Every official APK is signed with the same key:
+
+```sh
+apksigner verify --print-certs SkysparkleDNS-v<version>.apk
+```
+
+```
+42:F6:30:63:4B:D0:F8:7F:49:17:85:A8:84:87:70:E4:45:96:7B:36:F1:02:8E:FD:16:F8:F9:52:01:27:3A:29
+```
+
+On Android, use [AppVerifier](https://github.com/soupslurpr/AppVerifier) with app ID `cc.skysparkle.sparkledns`.
 
 </details>
 
