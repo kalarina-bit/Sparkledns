@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 // Shown once on first launch: what the app does, then how to get the personal access key
@@ -138,7 +139,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     onClick = { page = 1 },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text(stringResource(R.string.onb_next), fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.onb_next), fontWeight = FontWeight.SemiBold) }
             } else {
                 // The key comes only from signing in; a successful sign-in closes the guide by itself
                 if (keyValid) {
@@ -146,7 +147,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         onClick = { finish(useKey = true) },
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().height(52.dp),
-                    ) { Text(stringResource(R.string.onb_done), fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.onb_done), fontWeight = FontWeight.SemiBold) }
                 } else {
                     SignInButton(again = false, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(52.dp))
                 }
@@ -160,7 +161,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text, color = Palette.Fg, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
+    Text(text, color = Palette.Fg, fontSize = 30.sp, lineHeight = 34.sp, fontFamily = DisplayFont, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.035).em)
 }
 
 @Composable
@@ -178,7 +179,7 @@ private fun Step(number: Int, text: String) {
                 .background(Palette.AccentSoft),
             contentAlignment = Alignment.Center,
         ) {
-            Text(number.toString(), color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(number.toString(), color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.width(12.dp))
         Text(text, color = Palette.Fg, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))

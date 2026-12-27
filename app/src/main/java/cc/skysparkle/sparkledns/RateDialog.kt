@@ -46,7 +46,7 @@ fun RatePromptHost() {
                 },
                 shape = RoundedCornerShape(14.dp),
             ) {
-                Text(stringResource(R.string.rate_now), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.rate_now), fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {

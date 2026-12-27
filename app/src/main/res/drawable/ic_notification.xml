@@ -1,10 +1,17 @@
-<!-- Material Symbols Light "encrypted" by Google, Apache License 2.0 -->
+<!-- The Skysparkle sign for the status bar and the Quick Settings tile -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 10.98 14.5 h 2.04 l -.556 -3.09 q .442 -.154 .73 -.543 T 13.48 10 q 0 -.613 -.434 -1.047 q -.433 -.434 -1.047 -.434 t -1.047 .434 T 10.519 10 q 0 .479 .288 .867 t .73 .542 z M 12 20.962 q -3.014 -.895 -5.007 -3.651 T 5 11.1 V 5.692 l 7 -2.615 l 7 2.615 V 11.1 q 0 3.454 -1.993 6.21 T 12 20.963" />
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group
+        android:scaleX="0.92"
+        android:scaleY="0.92"
+        android:translateX="4"
+        android:translateY="4">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M59.53 7.50L82.04 20.50Q91.57 26.00 91.57 37.00L91.57 63.00Q91.57 74.00 82.04 79.50L59.53 92.50Q50.00 98.00 40.47 92.50L17.96 79.50Q8.43 74.00 8.43 63.00L8.43 37.00Q8.43 26.00 17.96 20.50L40.47 7.50Q50.00 2.00 59.53 7.50ZM51.08 20.28Q57.20 42.80 79.72 48.92Q84.50 50.00 79.72 51.08Q57.20 57.20 51.08 79.72Q50.00 84.50 48.92 79.72Q42.80 57.20 20.28 51.08Q15.50 50.00 20.28 48.92Q42.80 42.80 48.92 20.28Q50.00 15.50 51.08 20.28Z" />
+    </group>
 </vector>

@@ -1,0 +1,6 @@
+• Wichtig: Ab dieser Version startet die App nur, wenn sie über den Store Alata (alata.skysparkle.cc) installiert ist. Kopien aus anderen Stores funktionieren nicht mehr
+• Neues Design, hell und dunkel: ein Bernstein, der Tracker einfängt
+• Immer erlaubt: Domains, die nie blockiert werden
+• Blockieren für 5, 15 oder 60 Minuten pausieren
+• Anfrage antippen: welche Liste sie blockiert hat
+• Ersatzserver, wenn der Hauptserver schweigt

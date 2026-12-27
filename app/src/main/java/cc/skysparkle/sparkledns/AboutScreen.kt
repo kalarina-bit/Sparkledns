@@ -59,6 +59,8 @@ private const val DONATE = "https://buy.stripe.com/00wcN48ak8ZHgdIghof7i00"
 
 private const val APACHE_2 = "Apache License 2.0"
 private const val APACHE_2_URL = "https://www.apache.org/licenses/LICENSE-2.0"
+private const val OFL = "SIL Open Font License 1.1"
+private const val OFL_URL = "https://openfontlicense.org"
 
 private class OpenSourceItem(
     val name: String,
@@ -77,6 +79,12 @@ private val Frameworks = listOf(
     OpenSourceItem("OkHttp", "Square, Inc.", APACHE_2, APACHE_2_URL, "https://square.github.io/okhttp/"),
     OpenSourceItem("Okio", "Square, Inc.", APACHE_2, APACHE_2_URL, "https://square.github.io/okio/"),
     OpenSourceItem("Material Symbols", "Google", APACHE_2, APACHE_2_URL, "https://github.com/google/material-design-icons"),
+    OpenSourceItem("Geologica", "The Geologisk Project Authors", OFL, OFL_URL, "https://github.com/monokromskriftforlag/geologisk"),
+    OpenSourceItem("Onest", "The Onest Project Authors", OFL, OFL_URL, "https://github.com/googlefonts/onest"),
+    OpenSourceItem(
+        "Alata SDK", "Skysparkle", "MIT License",
+        "https://github.com/kalarina-bit/alata-android/blob/main/sdk/LICENSE", "https://github.com/kalarina-bit/alata-android/tree/main/sdk",
+    ),
     OpenSourceItem(
         "Android HttpEngine (Cronet)", "The Chromium Authors", "BSD 3-Clause",
         "https://chromium.googlesource.com/chromium/src/+/main/LICENSE", "https://developer.android.com/reference/android/net/http/HttpEngine",

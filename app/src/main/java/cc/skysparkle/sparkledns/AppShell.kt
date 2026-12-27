@@ -6,8 +6,10 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -27,10 +29,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,9 +50,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // The three tabs of the bottom panel, then the pages opened from them
 private enum class Screen(@StringRes val label: Int, @DrawableRes val icon: Int, val isTab: Boolean) {
@@ -155,16 +162,16 @@ fun AppShell() {
     }
 }
 
-// Floating bottom panel: dark, with the picked tab lit in the accent color
+// Floating bottom panel; the picked tab opens up to show its name
 @Composable
 private fun NavPill(current: Screen, onSelect: (Screen) -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(30.dp)
     Row(
         modifier = modifier
-            .shadow(18.dp, shape)
+            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.5f))
             .clip(shape)
             .background(Palette.Nav)
-            .border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+            .border(1.dp, Palette.Line, shape)
             .padding(6.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -178,25 +185,45 @@ private fun NavPill(current: Screen, onSelect: (Screen) -> Unit, modifier: Modif
 @Composable
 private fun NavItem(item: Screen, selected: Boolean, onSelect: (Screen) -> Unit) {
     val background by animateColorAsState(
-        if (selected) Palette.AccentSoft else Color.Transparent,
+        if (selected) Palette.AmberSoft else Palette.AmberSoft.copy(alpha = 0f),
         animationSpec = Motion.color,
         label = "navBackground",
     )
     val tint by animateColorAsState(
-        if (selected) Palette.Accent else Palette.NavIcon,
+        if (selected) Palette.Blocked else Palette.NavIcon,
         animationSpec = Motion.color,
         label = "navTint",
     )
     val label = stringResource(item.label)
-    Box(
+    Row(
         modifier = Modifier
-            .size(width = 58.dp, height = 44.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(46.dp)
+            .widthIn(min = 56.dp)
+            .clip(RoundedCornerShape(23.dp))
             .drawBehind { drawRect(background) }
             .selectable(selected = selected, onClick = { onSelect(item) }, role = Role.Tab)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
+            .semantics { contentDescription = label }
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(item.icon), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn(Motion.enterFade) + expandHorizontally(Motion.size),
+            exit = fadeOut(Motion.exitFade) + shrinkHorizontally(Motion.size),
+        ) {
+            Text(
+                label,
+                color = Palette.Fg,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clearAndSetSemantics { },
+            )
+        }
     }
 }

@@ -41,6 +41,7 @@ class SparkleApp : Application() {
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             clearAppIconCache()
             AppLogo.clear()
+            StoneArt.clear()
         }
     }
 

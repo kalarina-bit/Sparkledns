@@ -24,7 +24,7 @@ Issues and pull requests go to the repository on [GitHub](https://github.com/kal
 
 - No ads, analytics, telemetry, trackers or accounts.
 - DNS queries may only go to the DoH server the user selected — never anywhere else.
-- No Google Play Services, Firebase or other proprietary libraries — the app must stay buildable for F-Droid.
+- No Google Play Services, Firebase or other proprietary libraries — the app must stay buildable from open source code only.
 - New dependencies must be open source and justified in the pull request.
 - Be respectful in issues and reviews.
 

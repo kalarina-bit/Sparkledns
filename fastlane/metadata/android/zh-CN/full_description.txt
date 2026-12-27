@@ -1,5 +1,7 @@
 <p>使用加密的 DNS-over-HTTPS 保护你的 DNS 请求，其他网络流量仍走普通连接。Skysparkle DNS 让你掌控 DNS，而无需让整台设备经过 VPN 服务器。</p>
 
+<p>Skysparkle DNS 仅在通过应用商店 Alata 安装时可用：https://alata.skysparkle.cc/g/skysparkle-dns-private-doh。从其他来源安装的副本会提示你从 Alata 安装。</p>
+
 <ul>
 <li>按照 RFC 8484 将 DNS 查询发送到你选择的 DoH 服务器。</li>
 <li>连接前检查服务器的协议和延迟。</li>
@@ -7,6 +9,8 @@
 <li>添加自定义域名规则，或通过 URL 添加屏蔽列表，包括 HaGeZi Pro、Pro++ 和 TIF 预设，并可每天或每周自动更新。</li>
 <li>允许指定应用绕过 DNS 隧道。</li>
 <li>一键连接或断开，也可使用快捷设置磁贴。</li>
+<li>暂停拦截几分钟，设置始终允许的域名，并查看是哪个列表拦截了请求。</li>
+<li>选择备用服务器，在主服务器无响应时使用。</li>
 </ul>
 
 <p>Skysparkle DNS 创建本地 VPN 隧道，仅捕获 DNS 流量。DNS 请求发送到你选择的 DoH 服务器，其他流量使用常规连接。连接时切换服务器，隧道会自动重启。不含任何分析服务或 Google Play 服务。</p>

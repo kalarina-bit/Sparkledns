@@ -160,7 +160,7 @@ private fun SignInPage(startUrl: String) {
                     host,
                     color = Palette.Fg,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -1,5 +1,7 @@
 package cc.skysparkle.sparkledns
 
+import androidx.annotation.FontRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -18,74 +20,248 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.MutableStateFlow
 
-// One dark palette for the whole app: graphite and white, like the black and white logo
+// Colors of the light and the dark theme: cold sea water, ink, and amber for everything the app
+// has caught. Amber always means "blocked" or "protected"; buttons stay ink, so the two never mix.
+@Immutable
+internal class Tones(
+    val dark: Boolean,
+    val bg: Color,
+    val card: Color,
+    val cardHigh: Color,
+    val line: Color,
+    val track: Color,
+    val bar: Color,
+    val fg: Color,
+    val fg2: Color,
+    val fg3: Color,
+    val accent: Color,
+    val accentSoft: Color,
+    val accentInk: Color,
+    val amber: Color,
+    val amberSoft: Color,
+    val amberInk: Color,
+    val onAmber: Color,
+    val good: Color,
+    val warn: Color,
+    val bad: Color,
+    val nav: Color,
+    val shares: List<Color>,
+)
+
+internal val DarkTones = Tones(
+    dark = true,
+    bg = Color(0xFF07161B),
+    card = Color(0xFF0E242B),
+    cardHigh = Color(0xFF16323A),
+    line = Color(0xFF1B353D),
+    track = Color(0xFF2B4B55),
+    bar = Color(0xFF416370),
+    fg = Color(0xFFEAF2F3),
+    fg2 = Color(0xFFB4C5C9),
+    fg3 = Color(0xFF8BA0A6),
+    accent = Color(0xFFEAF2F3),
+    accentSoft = Color(0x1FEAF2F3),
+    accentInk = Color(0xFF07161B),
+    amber = Color(0xFFFFB224),
+    amberSoft = Color(0x26FFB224),
+    amberInk = Color(0xFFFFC75C),
+    onAmber = Color(0xFF2B1700),
+    good = Color(0xFF69D0A4),
+    warn = Color(0xFFF3A36B),
+    bad = Color(0xFFF58D82),
+    nav = Color(0xF2132D35),
+    shares = listOf(Color(0xFFEAF2F3), Color(0xFF8FB3BC), Color(0xFF5A8591), Color(0xFF3A606B)),
+)
+
+internal val LightTones = Tones(
+    dark = false,
+    bg = Color(0xFFECF1F2),
+    card = Color(0xFFFFFFFF),
+    cardHigh = Color(0xFFF4F7F8),
+    line = Color(0xFFDDE5E7),
+    track = Color(0xFFC5D1D5),
+    bar = Color(0xFFA5B7BC),
+    fg = Color(0xFF0C2228),
+    fg2 = Color(0xFF3A5159),
+    fg3 = Color(0xFF546A72),
+    accent = Color(0xFF0C2228),
+    accentSoft = Color(0x140C2228),
+    accentInk = Color(0xFFFFFFFF),
+    amber = Color(0xFFF5A300),
+    amberSoft = Color(0xFFFFEDC2),
+    amberInk = Color(0xFF7A4A00),
+    onAmber = Color(0xFF2B1700),
+    good = Color(0xFF11704C),
+    warn = Color(0xFF96480A),
+    bad = Color(0xFFC03326),
+    nav = Color(0xF7FFFFFF),
+    shares = listOf(Color(0xFF0C2228), Color(0xFF3F6A77), Color(0xFF7FA3AE), Color(0xFFB3C9CF)),
+)
+
+// The colors in use. Reads are tracked by Compose, so switching the theme repaints every screen.
 object Palette {
-    val Bg = Color(0xFF0A0A0B)
-    val Card = Color(0xFF161618)
-    val CardHigh = Color(0xFF1E1E21)
-    val Line = Color(0xFF262629)
-    val Track = Color(0xFF3A3A3F)
-    val Fg = Color(0xFFEDEDF0)
-    val Fg2 = Color(0xFFA0A0A8)
-    val Fg3 = Color(0xFF7E7E87)
-    val Accent = Color(0xFFFFFFFF)
-    val AccentSoft = Color(0x1FFFFFFF)
-    val AccentInk = Color(0xFF0A0A0B)
-    val Blocked = Color(0xFFFF6B7D)
-    val Nav = Color(0xEB1E1E21)
-    val NavIcon = Color(0xFF8A8A92)
+    internal var tones by mutableStateOf(DarkTones)
+
+    val Bg get() = tones.bg
+    val Card get() = tones.card
+    val CardHigh get() = tones.cardHigh
+    val Line get() = tones.line
+    val Track get() = tones.track
+    val Bar get() = tones.bar
+    val Fg get() = tones.fg
+    val Fg2 get() = tones.fg2
+    val Fg3 get() = tones.fg3
+    val Accent get() = tones.accent
+    val AccentSoft get() = tones.accentSoft
+    val AccentInk get() = tones.accentInk
+
+    // Fill, soft background and text of what the app has caught
+    val Amber get() = tones.amber
+    val AmberSoft get() = tones.amberSoft
+    val Blocked get() = tones.amberInk
+    val OnAmber get() = tones.onAmber
+
+    val Good get() = tones.good
+    val Warn get() = tones.warn
+    val Bad get() = tones.bad
+    val Nav get() = tones.nav
+    val NavIcon get() = tones.fg3
 }
 
-internal val AppColors = darkColorScheme(
-    primary = Palette.Accent,
-    onPrimary = Palette.AccentInk,
-    primaryContainer = Color(0xFF2C2C30),
-    onPrimaryContainer = Palette.Accent,
-    secondary = Palette.Accent,
-    onSecondary = Palette.AccentInk,
-    secondaryContainer = Color(0xFF2C2C30),
-    onSecondaryContainer = Palette.Accent,
-    background = Palette.Bg,
-    onBackground = Palette.Fg,
-    surface = Palette.Bg,
-    onSurface = Palette.Fg,
-    surfaceVariant = Palette.Card,
-    onSurfaceVariant = Palette.Fg2,
-    surfaceContainerLowest = Palette.Bg,
-    surfaceContainerLow = Palette.Card,
-    surfaceContainer = Palette.Card,
-    surfaceContainerHigh = Palette.CardHigh,
-    surfaceContainerHighest = Palette.Card,
-    outline = Palette.Track,
-    outlineVariant = Palette.Line,
-    error = Palette.Blocked,
-    onError = Palette.AccentInk,
-    errorContainer = Color(0xFF3A1C22),
-    onErrorContainer = Color(0xFFFFD9DE),
+enum class AppTheme(@StringRes val label: Int) {
+    SYSTEM(R.string.theme_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark);
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        SYSTEM -> systemDark
+        LIGHT -> false
+        DARK -> true
+    }
+
+    companion object {
+        // Read from the settings when the activity starts, changed on the Settings screen
+        val current = MutableStateFlow(SYSTEM)
+    }
+}
+
+private fun Tones.colorScheme(): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent,
+        onPrimary = accentInk,
+        primaryContainer = cardHigh,
+        onPrimaryContainer = accent,
+        secondary = accent,
+        onSecondary = accentInk,
+        secondaryContainer = cardHigh,
+        onSecondaryContainer = accent,
+        background = bg,
+        onBackground = fg,
+        surface = bg,
+        onSurface = fg,
+        surfaceVariant = card,
+        onSurfaceVariant = fg2,
+        surfaceTint = accent,
+        surfaceContainerLowest = bg,
+        surfaceContainerLow = card,
+        surfaceContainer = if (dark) cardHigh else card,
+        surfaceContainerHigh = cardHigh,
+        surfaceContainerHighest = card,
+        outline = track,
+        outlineVariant = track,
+        error = bad,
+        onError = accentInk,
+        errorContainer = bad.copy(alpha = 0.14f).compositeOver(card),
+        onErrorContainer = fg,
+    )
+}
+
+// The fonts of skysparkle.cc: Geologica for headings and big numbers, Onest for the rest.
+// Both have Latin and Cyrillic; Japanese and Chinese come from the system.
+@OptIn(ExperimentalTextApi::class)
+private fun family(@FontRes font: Int, vararg weights: Int) = FontFamily(
+    weights.map { Font(font, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it))) },
 )
+
+val DisplayFont = family(R.font.geologica, 500, 600, 700)
+private val BodyFont = family(R.font.onest, 400, 500, 600, 700)
+
+private val AppTypography = Typography().run {
+    fun TextStyle.body() = copy(fontFamily = BodyFont, letterSpacing = 0.sp)
+    fun TextStyle.display() = copy(fontFamily = DisplayFont, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em)
+    Typography(
+        displayLarge = displayLarge.display(),
+        displayMedium = displayMedium.display(),
+        displaySmall = displaySmall.display(),
+        headlineLarge = headlineLarge.display(),
+        headlineMedium = headlineMedium.display(),
+        headlineSmall = headlineSmall.display(),
+        titleLarge = titleLarge.display(),
+        titleMedium = titleMedium.body(),
+        titleSmall = titleSmall.body(),
+        bodyLarge = bodyLarge.body(),
+        bodyMedium = bodyMedium.body(),
+        bodySmall = bodySmall.body(),
+        labelLarge = labelLarge.body(),
+        labelMedium = labelMedium.body(),
+        labelSmall = labelSmall.body(),
+    )
+}
+
+@Composable
+fun SkysparkleTheme(dark: Boolean, content: @Composable () -> Unit) {
+    val tones = if (dark) DarkTones else LightTones
+    // Before anything below reads a color, so the first frame already has the right ones
+    remember(tones) { tones.also { Palette.tones = it } }
+    MaterialTheme(colorScheme = remember(tones) { tones.colorScheme() }, typography = AppTypography) {
+        // There is no Surface at the root, so text and icons without an explicit color would fall
+        // back to black and disappear on the dark background
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+    }
+}
 
 val CardShape = RoundedCornerShape(20.dp)
 
@@ -130,7 +306,7 @@ private fun appSwitchColors() = SwitchDefaults.colors(
     checkedThumbColor = Palette.AccentInk,
     checkedTrackColor = Palette.Accent,
     checkedBorderColor = Palette.Accent,
-    uncheckedThumbColor = Palette.Fg2,
+    uncheckedThumbColor = Palette.Card,
     uncheckedTrackColor = Palette.Track,
     uncheckedBorderColor = Palette.Track,
 )
@@ -142,9 +318,10 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
         text,
         modifier = modifier,
         color = Palette.Fg,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = (-0.3).sp,
+        fontFamily = DisplayFont,
+        fontSize = 26.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.03).em,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -156,8 +333,8 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text,
         modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
         color = Palette.Fg2,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
     )
 }
 
@@ -183,8 +360,10 @@ fun PageHeader(
             title,
             modifier = Modifier.weight(1f),
             color = Palette.Fg,
+            fontFamily = DisplayFont,
             fontSize = 20.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.02).em,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -213,8 +392,6 @@ fun SubPage(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, co
         }
     }
 }
-
-private val SearchTextStyle = TextStyle(color = Palette.Fg, fontSize = 14.sp)
 
 @Composable
 fun SearchField(
@@ -249,7 +426,7 @@ fun SearchField(
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                textStyle = SearchTextStyle,
+                textStyle = LocalTextStyle.current.copy(color = Palette.Fg, fontSize = 14.sp),
                 cursorBrush = SolidColor(Palette.Accent),
             )
         }

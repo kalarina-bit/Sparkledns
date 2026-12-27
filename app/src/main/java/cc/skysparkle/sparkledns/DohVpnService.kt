@@ -19,8 +19,12 @@ import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
 import android.util.Log
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -58,6 +62,8 @@ class DohVpnService : VpnService() {
     companion object {
         const val ACTION_START = "cc.skysparkle.sparkledns.START"
         const val ACTION_STOP = "cc.skysparkle.sparkledns.STOP"
+        const val ACTION_PAUSE = "cc.skysparkle.sparkledns.PAUSE"
+        const val ACTION_RESUME = "cc.skysparkle.sparkledns.RESUME"
 
         // Provider the tunnel is actually using, null when disconnected
         private val _active = MutableStateFlow<DohProvider?>(null)
@@ -66,6 +72,10 @@ class DohVpnService : VpnService() {
         // Apps that bypass the tunnel in the running session
         private val _activeExcluded = MutableStateFlow<Set<String>>(emptySet())
         val activeExcluded: StateFlow<Set<String>> = _activeExcluded
+
+        // The backup server while it answers instead of the main one, otherwise null
+        private val _standIn = MutableStateFlow<DohProvider?>(null)
+        val standIn: StateFlow<DohProvider?> = _standIn
     }
 
     private var session: Session? = null
@@ -81,11 +91,33 @@ class DohVpnService : VpnService() {
         }
     }
 
+    // Follows the break from blocking: the notification says until when, and the break ends on time
+    private var pauseWatcher: Job? = null
+    private val scope = MainScope()
+    private val endPause = object : Runnable {
+        override fun run() {
+            // The handler's clock stands still while the device sleeps, the break does not
+            val left = Pause.remaining()
+            if (left > 0) mainHandler.postDelayed(this, left) else Pause.stop()
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopSession()
-            stopSelf()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACTION_STOP -> {
+                stopSession()
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            // Buttons of the notification
+            ACTION_PAUSE, ACTION_RESUME -> {
+                if (session == null) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                if (intent.action == ACTION_PAUSE) Pause.start(Pause.Minutes.first()) else Pause.stop()
+                return START_STICKY
+            }
         }
         // Explicit start, always-on VPN (android.net.VpnService) or a sticky restart (null intent)
         try {
@@ -106,14 +138,23 @@ class DohVpnService : VpnService() {
 
     override fun onDestroy() {
         stopSession()
+        scope.cancel()
         StatsStore.flush()
         super.onDestroy()
     }
 
     private fun startSession() {
+        // Always-on VPN and start on boot come here without the app being opened
+        if (!Store.allows(this)) {
+            stopSession()
+            showAlert(R.string.alert_bad_url_title, R.string.store_alert)
+            stopSelf()
+            return
+        }
         val prefs = Prefs(this)
         val provider = prefs.resolve()
         val excluded = prefs.excludedApps
+        val backup = prefs.resolveBackup()
 
         // The app checks the address before connecting, but always-on VPN and a restart by the
         // system start the service directly. A tunnel with a broken URL would fail every lookup.
@@ -159,7 +200,14 @@ class DohVpnService : VpnService() {
         AppFirewall.load(this)
         AppFirewall.startWatching(this)
         val next = try {
-            Session(tun, DohClient(this, provider), getSystemService(ConnectivityManager::class.java), ::onSessionFailed)
+            Session(
+                tun = tun,
+                doh = DohClient(this, provider),
+                backup = backup?.let { DohClient(this, it) },
+                connectivity = getSystemService(ConnectivityManager::class.java),
+                onFailure = ::onSessionFailed,
+                onSwitch = { standsIn -> _standIn.value = if (standsIn) backup else null },
+            )
         } catch (e: IOException) {
             // A tunnel nobody reads would swallow every DNS lookup on the device
             runCatching { tun.close() }
@@ -168,12 +216,20 @@ class DohVpnService : VpnService() {
         session = next.also { it.start() }
         runCatching { previous?.stop() }
 
+        _standIn.value = null
         _active.value = provider
         _activeExcluded.value = excluded
         mainHandler.removeCallbacks(updateCheck)
         mainHandler.postDelayed(updateCheck, FIRST_UPDATE_CHECK_MS)
-        showNotification(provider)
-        DnsTileService.refresh(this)
+        pauseWatcher?.cancel()
+        pauseWatcher = scope.launch {
+            Pause.until.collect {
+                mainHandler.removeCallbacks(endPause)
+                if (Pause.isActive()) mainHandler.postDelayed(endPause, Pause.remaining())
+                showNotification(provider)
+                DnsTileService.refresh(this@DohVpnService)
+            }
+        }
         getSystemService(NotificationManager::class.java)?.cancel(ALERT_NOTIFICATION_ID)
 
         // With "Block connections without VPN" the app, excluded from its own tunnel, cannot reach
@@ -186,11 +242,16 @@ class DohVpnService : VpnService() {
 
     private fun stopSession() {
         mainHandler.removeCallbacks(updateCheck)
+        mainHandler.removeCallbacks(endPause)
+        pauseWatcher?.cancel()
+        pauseWatcher = null
+        Pause.stop()
         runCatching { session?.stop() }
         AppFirewall.stopWatching(this)
         session = null
         _active.value = null
         _activeExcluded.value = emptySet()
+        _standIn.value = null
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         DnsTileService.refresh(this)
@@ -242,27 +303,35 @@ class DohVpnService : VpnService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, DohVpnService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        fun button(request: Int, title: String, action: String) = Notification.Action.Builder(
+            Icon.createWithResource(this, R.drawable.ic_notification),
+            title,
+            PendingIntent.getService(
+                this, request,
+                Intent(this, DohVpnService::class.java).setAction(action),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        ).build()
+
+        val paused = Pause.isActive()
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            // One line: the server is all there is to know, Disconnect is under the expand arrow
-            .setContentTitle(getString(R.string.notif_title, provider.displayName(this)))
+            .setColor(getColor(R.color.notification))
+            // One line: the server, or the end of the break; the buttons are under the expand arrow
+            .setContentTitle(
+                if (paused) getString(R.string.paused_until, Pause.endTime(this))
+                else getString(R.string.notif_title, provider.displayName(this))
+            )
             .setOnlyAlertOnce(true)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(
-                Notification.Action.Builder(
-                    Icon.createWithResource(this, R.drawable.ic_notification),
-                    getString(R.string.disconnect),
-                    stop,
-                ).build()
+                if (paused) button(3, getString(R.string.resume), ACTION_RESUME)
+                else button(4, getString(R.string.pause_short), ACTION_PAUSE)
             )
+            .addAction(button(1, getString(R.string.disconnect), ACTION_STOP))
             .build()
 
         try {
@@ -282,12 +351,18 @@ class DohVpnService : VpnService() {
 private class Session(
     private val tun: ParcelFileDescriptor,
     private val doh: DohClient,
+    private val backup: DohClient?,
     private val connectivity: ConnectivityManager?,
     private val onFailure: (Session) -> Unit,
+    private val onSwitch: (Boolean) -> Unit,
 ) {
     private val alive = AtomicBoolean(true)
     private val pool = Executors.newFixedThreadPool(WORKERS)
     private val cache = DnsCache()
+
+    // Lookups at the main server run here when a backup server may have to take over
+    private val mainPool = lazy { Executors.newCachedThreadPool { r -> Thread(r, "doh-main").apply { isDaemon = true } } }
+    private val failover = backup?.let { Failover(doh::query, it::query, mainPool.value, onSwitch = { on -> if (alive.get()) onSwitch(on) }) }
     private val output = FileOutputStream(tun.fileDescriptor)
 
     // stop() closes the write end, which wakes the reader at once. Otherwise the reader would have
@@ -300,6 +375,7 @@ private class Session(
     fun stop() {
         if (!alive.getAndSet(false)) return
         pool.shutdownNow()
+        if (mainPool.isInitialized()) mainPool.value.shutdownNow()
         runCatching { wakeup[1].close() }
         // The pipe wakes the reader at once; let it leave before its descriptor is closed and
         // possibly reused by something else
@@ -308,6 +384,7 @@ private class Session(
         closer.execute {
             try {
                 doh.shutdown()
+                backup?.shutdown()
             } catch (e: Exception) {
                 Log.w(TAG, "DoH client shutdown failed", e)
             }
@@ -387,7 +464,7 @@ private class Session(
         // An app cut off on the current network gets no address at all
         if (AppFirewall.active && AppFirewall.isBlocked(uid)) {
             DnsMessage.errorReply(query.payload, DnsMessage.RCODE_NXDOMAIN)?.let { write(query, it) }
-            QueryLog.add(question, QueryStatus.BLOCKED, 0, uid)
+            QueryLog.add(question, QueryStatus.BLOCKED, 0, uid, byFirewall = true)
             return
         }
         if (question != null && Blocklist.isBlocked(question.name)) {
@@ -418,7 +495,7 @@ private class Session(
             }
             var status = QueryStatus.OK
             val answer = try {
-                doh.query(query.payload).also { cache.put(query.payload, it) }
+                (failover?.query(query.payload) ?: doh.query(query.payload)).also { cache.put(query.payload, it) }
             } catch (_: Exception) {
                 status = QueryStatus.FAILED
                 DnsMessage.servfail(query.payload)

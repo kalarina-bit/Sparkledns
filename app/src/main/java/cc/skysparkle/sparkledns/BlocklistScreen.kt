@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
@@ -41,6 +42,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,11 +67,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 private class Preset(val name: String, val url: String, @StringRes val description: Int)
 
@@ -84,6 +86,13 @@ private val Presets = listOf(
     Preset("HaGeZi TIF", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt", R.string.preset_tif_desc),
 )
 
+// "HaGeZi Pro" for a preset, otherwise the file name of the list
+internal fun listTitle(url: String): String {
+    Presets.firstOrNull { it.url == url }?.let { return it.name }
+    val uri = Uri.parse(url)
+    return uri.lastPathSegment ?: uri.host ?: url
+}
+
 private val TopShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 private val BottomShape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
 
@@ -96,6 +105,7 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
 
     val enabled by Blocklist.enabled.collectAsStateWithLifecycle()
     val custom by Blocklist.custom.collectAsStateWithLifecycle()
+    val allowed by Blocklist.allowed.collectAsStateWithLifecycle()
     val lists by Blocklist.lists.collectAsStateWithLifecycle()
     // Downloads live in Blocklist, so they keep running and stay visible when the page is closed
     val busy by Blocklist.busy.collectAsStateWithLifecycle()
@@ -103,9 +113,8 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
     val shownError = rememberLast(error).orEmpty()
 
     var search by rememberSaveable { mutableStateOf("") }
-    var domainsOpen by rememberSaveable { mutableStateOf(false) }
-    var domainInput by rememberSaveable { mutableStateOf("") }
-    var domainError by remember { mutableStateOf(false) }
+    val blockedState = rememberDomainsState()
+    val allowedState = rememberDomainsState()
     var showAddList by rememberSaveable { mutableStateOf(false) }
     var showUpdates by rememberSaveable { mutableStateOf(false) }
     var interval by remember { mutableStateOf(prefs.updateInterval) }
@@ -116,16 +125,15 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
 
     val presetUrls = remember { Presets.map { it.url }.toSet() }
     val ownLists = lists.filter { it.url !in presetUrls }
-    val shownDomains = if (term.isEmpty()) custom else custom.filter { it.contains(term, ignoreCase = true) }
 
-    fun addDomain() {
-        val input = domainInput
+    fun add(state: DomainsState, save: (Context, String) -> Boolean) {
+        val input = state.input
         if (input.isBlank()) return
         scope.launch {
-            val result = withContext(Dispatchers.IO) { tryEdit { Blocklist.addCustom(context, input) } }
+            val result = withContext(Dispatchers.IO) { tryEdit { save(context, input) } }
             result.onSuccess { ok ->
-                domainError = !ok
-                if (ok) domainInput = ""
+                state.error = !ok
+                if (ok) state.input = ""
             }.onFailure { showEditError(context, it) }
         }
     }
@@ -168,7 +176,7 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
                     HintCard(
                         stringResource(R.string.bl_download_failed, shownError),
                         icon = R.drawable.ic_alert,
-                        tint = Palette.Blocked,
+                        tint = Palette.Bad,
                     )
                 }
             }
@@ -204,7 +212,7 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
             val uri = remember(list.url) { Uri.parse(list.url) }
             val downloading = busy == list.url || (busy == Blocklist.ALL_LISTS && list.enabled)
             BlocklistCard(
-                title = uri.lastPathSegment ?: uri.host ?: list.url,
+                title = listTitle(list.url),
                 description = stringResource(R.string.list_added_by_you),
                 source = uri.host ?: "",
                 sourceUrl = null,
@@ -224,86 +232,28 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
             )
         }
 
-        item(key = "domains") {
-            MyDomainsHeader(
-                count = custom.size,
-                open = domainsOpen,
-                onToggle = { domainsOpen = !domainsOpen },
-                shape = if (domainsOpen) TopShape else CardShape,
-                modifier = Modifier.padding(top = 12.dp),
-            ) {
-                // Input to add a domain; the accent button matches the rest of the app
-                Row(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = domainInput,
-                        onValueChange = { domainInput = it; domainError = false },
-                        placeholder = { Text(stringResource(R.string.bl_domain_hint), maxLines = 1) },
-                        singleLine = true,
-                        isError = domainError,
-                        shape = RoundedCornerShape(14.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { addDomain() }),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = ::addDomain,
-                        enabled = domainInput.isNotBlank(),
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 18.dp),
-                        modifier = Modifier.height(56.dp),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.add), fontWeight = FontWeight.Bold)
-                    }
-                }
-                AnimatedVisibility(visible = domainError, enter = Motion.expandIn, exit = Motion.collapseOut) {
-                    Text(
-                        stringResource(R.string.bl_invalid),
-                        color = Palette.Blocked,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                    )
-                }
-                if (custom.isEmpty()) {
-                    Text(
-                        stringResource(R.string.bl_empty_custom),
-                        color = Palette.Fg3,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                    )
-                }
-            }
-        }
-
-        // Own domains are lazy rows, so hundreds of them are not all composed at once.
-        // Together with the header above they look like one card.
-        if (domainsOpen) {
-            itemsIndexed(shownDomains, key = { _, domain -> "domain:$domain" }, contentType = { _, _ -> "domain" }) { index, domain ->
-                val last = index == shownDomains.lastIndex
-                DomainRow(
-                    domain = domain,
-                    shape = if (last) BottomShape else RectangleShape,
-                    onDelete = { scope.editBlocklist(context) { Blocklist.removeCustom(context, domain) } },
-                    modifier = Modifier.animateItem(),
-                )
-            }
-            if (shownDomains.isEmpty()) {
-                item(key = "domains-end") {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(BottomShape)
-                            .background(Palette.Card)
-                    )
-                }
-            }
-        }
+        domainSection(
+            id = "blocked",
+            title = R.string.bl_my,
+            description = R.string.my_domains_desc,
+            empty = R.string.bl_empty_custom,
+            state = blockedState,
+            domains = custom,
+            term = term,
+            onAdd = { add(blockedState, Blocklist::addCustom) },
+            onDelete = { domain -> scope.editBlocklist(context) { Blocklist.removeCustom(context, domain) } },
+        )
+        domainSection(
+            id = "allowed",
+            title = R.string.allow_title,
+            description = R.string.allow_desc,
+            empty = R.string.allow_empty,
+            state = allowedState,
+            domains = allowed,
+            term = term,
+            onAdd = { add(allowedState, Blocklist::addAllowed) },
+            onDelete = { domain -> scope.editBlocklist(context) { Blocklist.removeAllowed(context, domain) } },
+        )
 
         item(key = "add") {
             Box(
@@ -321,7 +271,7 @@ fun BlocklistScreen(bottomPadding: Dp, onBack: () -> Unit, modifier: Modifier = 
                 ) {
                     Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.bl_add_list), fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.bl_add_list), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -388,7 +338,7 @@ private fun UpdatesRow(interval: UpdateInterval, wifiOnly: Boolean, onClick: () 
         Icon(painterResource(R.drawable.ic_update), contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.auto_update), color = Palette.Fg, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.auto_update), color = Palette.Fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(summary, color = Palette.Fg2, fontSize = 12.sp)
         }
         Chevron()
@@ -428,7 +378,7 @@ private fun BlocklistCard(
                 title,
                 color = Palette.Fg,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -454,7 +404,7 @@ private fun BlocklistCard(
                     source,
                     color = Palette.Accent,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     modifier = if (sourceUrl != null) Modifier.clickable { openUrl(context, sourceUrl) } else Modifier,
                 )
@@ -474,8 +424,125 @@ private fun BlocklistCard(
     }
 }
 
+// What a card of own domains remembers: whether it is open and what is being typed
+private class DomainsState(
+    private val openState: MutableState<Boolean>,
+    private val inputState: MutableState<String>,
+    private val errorState: MutableState<Boolean>,
+) {
+    var open by openState
+    var input by inputState
+    var error by errorState
+}
+
+@Composable
+private fun rememberDomainsState(): DomainsState {
+    val open = rememberSaveable { mutableStateOf(false) }
+    val input = rememberSaveable { mutableStateOf("") }
+    val error = remember { mutableStateOf(false) }
+    return remember(open, input, error) { DomainsState(open, input, error) }
+}
+
+// A card with the user's own domains: blocked ones or exceptions. The domains are lazy rows, so
+// hundreds of them are not all composed at once; together with the header they look like one card.
+private fun LazyListScope.domainSection(
+    id: String,
+    @StringRes title: Int,
+    @StringRes description: Int,
+    @StringRes empty: Int,
+    state: DomainsState,
+    domains: List<String>,
+    term: String,
+    onAdd: () -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    item(key = "$id-header") {
+        MyDomainsHeader(
+            title = stringResource(title),
+            description = stringResource(description),
+            count = domains.size,
+            open = state.open,
+            onToggle = { state.open = !state.open },
+            shape = if (state.open) TopShape else CardShape,
+            modifier = Modifier.padding(top = 12.dp),
+        ) {
+            // Input to add a domain; the accent button matches the rest of the app
+            Row(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = state.input,
+                    onValueChange = {
+                        state.input = it
+                        state.error = false
+                    },
+                    placeholder = { Text(stringResource(R.string.bl_domain_hint), maxLines = 1) },
+                    singleLine = true,
+                    isError = state.error,
+                    shape = RoundedCornerShape(14.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onAdd() }),
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = onAdd,
+                    enabled = state.input.isNotBlank(),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                    modifier = Modifier.height(56.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.add), fontWeight = FontWeight.SemiBold)
+                }
+            }
+            AnimatedVisibility(visible = state.error, enter = Motion.expandIn, exit = Motion.collapseOut) {
+                Text(
+                    stringResource(R.string.bl_invalid),
+                    color = Palette.Bad,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
+            }
+            if (domains.isEmpty()) {
+                Text(
+                    stringResource(empty),
+                    color = Palette.Fg3,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
+            }
+        }
+    }
+    if (!state.open) return
+    val shown = if (term.isEmpty()) domains else domains.filter { it.contains(term, ignoreCase = true) }
+    itemsIndexed(shown, key = { _, domain -> "$id:$domain" }, contentType = { _, _ -> "domain" }) { index, domain ->
+        DomainRow(
+            domain = domain,
+            shape = if (index == shown.lastIndex) BottomShape else RectangleShape,
+            onDelete = { onDelete(domain) },
+            modifier = Modifier.animateItem(),
+        )
+    }
+    if (shown.isEmpty()) {
+        item(key = "$id-end") {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(BottomShape)
+                    .background(Palette.Card)
+            )
+        }
+    }
+}
+
 @Composable
 private fun MyDomainsHeader(
+    title: String,
+    description: String,
     count: Int,
     open: Boolean,
     onToggle: () -> Unit,
@@ -498,9 +565,9 @@ private fun MyDomainsHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.bl_my), color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text(title, color = Palette.Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    stringResource(R.string.my_domains_desc),
+                    description,
                     color = Palette.Fg2,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
@@ -511,7 +578,7 @@ private fun MyDomainsHeader(
                 formatCount(count.toLong()),
                 color = Palette.Accent,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(Palette.AccentSoft)
@@ -598,7 +665,7 @@ private fun AddListDialog(busy: Boolean, onAdd: (String) -> Boolean, onDismiss: 
         },
         confirmButton = {
             Button(onClick = ::submit, enabled = url.isNotBlank() && !busy, shape = RoundedCornerShape(14.dp)) {
-                Text(stringResource(R.string.add), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.add), fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
