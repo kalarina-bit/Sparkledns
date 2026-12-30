@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_alata.png" height="52" align="middle" alt="Get it on Alata"></a>
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="35" align="middle" alt="Download for Windows"></a>
-  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="35" align="middle" alt="Download for Linux"></a>
+  <a href="https://alata.skysparkle.cc/g/skysparkle-dns-private-doh"><img src="assets/badge_alata.png" height="60" align="middle" alt="Get it on Alata"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_windows.png" height="40" align="middle" alt="Download for Windows"></a>
+  <a href="https://github.com/kalarina-bit/skysparkle-desktop/releases/latest"><img src="assets/badge_linux.png" height="40" align="middle" alt="Download for Linux"></a>
 </p>
 
 <p align="center">
